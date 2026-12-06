@@ -1,592 +1,287 @@
-
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <meta name="description" content="Currículum profesional de Denis Mauricio Salas González, geógrafo, docente e investigador especializado en SIG, cartografía y análisis territorial.">
-
 <title>Denis Salas | Geógrafo e investigador</title>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<link rel="stylesheet" href="styles.css">
-
-<!-- OPENLAYERS -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@9.2.4/ol.css">
-
-<!-- ESTILOS DEL VISOR -->
 <style>
-
-.visor-container {
-  margin-top: 35px;
-}
-
-.visor-intro {
-  margin-bottom: 20px;
-}
-
-.visor-intro h3 {
-  font-family: 'Manrope', sans-serif;
-  font-size: 20px;
-  margin-bottom: 8px;
-}
-
-.visor-intro p {
-  color: #64748b;
-  line-height: 1.7;
-}
-
-.visor-layout {
-  display: grid;
-  grid-template-columns: 280px minmax(0, 1fr);
-  gap: 15px;
-  align-items: stretch;
-}
-
-.visor-panel {
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 18px;
-}
-
-.visor-panel h3 {
-  font-family: 'Manrope', sans-serif;
-  font-size: 16px;
-  margin: 0 0 20px;
-}
-
-.panel-group {
-  border-top: 1px solid #e2e8f0;
-  padding-top: 15px;
-  margin-top: 15px;
-}
-
-.panel-group h4 {
-  font-size: 13px;
-  margin: 0 0 12px;
-  color: #334155;
-}
-
-.layer-control {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  margin-bottom: 12px;
-  cursor: pointer;
-}
-
-.layer-control input {
-  accent-color: #0f766e;
-}
-
-.visor-layer {
-  margin-bottom: 18px;
-}
-
-.visor-layer-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  gap: 5px;
-  margin-bottom: 7px;
-}
-
-.visor-layer-header label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-
-.visor-layer input[type="range"] {
-  width: 100%;
-  cursor: pointer;
-  accent-color: #0f766e;
-}
-
-.visor-map-wrapper {
-  min-width: 0;
-  height: 620px;
-  overflow: hidden;
-  border-radius: 12px;
-  border: 1px solid #cbd5e1;
-}
-
-#map {
-  width: 100%;
-  height: 100%;
-  background: #e2e8f0;
-}
-
-#visor-status {
-  color: #64748b;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.visor-footer {
-  margin-top: 12px;
-  font-size: 12px;
-  color: #94a3b8;
-}
-
-@media (max-width: 800px) {
-  .visor-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .visor-map-wrapper {
-    height: 500px;
-  }
-}
-
+:root{--ink:#142331;--muted:#64748b;--teal:#0f766e;--teal-dark:#115e59;--line:#e2e8f0;--soft:#f4f8f8;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:85px}body{margin:0;color:var(--ink);font-family:"DM Sans",sans-serif;line-height:1.65}h1,h2,h3,h4,.brand{font-family:Manrope,sans-serif;line-height:1.2}a{color:var(--teal)}.wrap{width:min(1120px,calc(100% - 40px));margin-inline:auto}
+.site-header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:13px max(20px,calc((100% - 1120px)/2))}
+.brand{text-decoration:none;font-weight:800;font-size:25px;color:var(--ink)}.brand span{color:var(--teal)}.nav{display:flex;align-items:center;gap:20px}.nav a{text-decoration:none;color:#334155;font-size:13px;font-weight:600}.nav a:hover{color:var(--teal)}.nav-contact{background:var(--teal);color:white!important;padding:9px 14px;border-radius:7px}.menu-toggle{display:none;border:0;background:none;font-size:25px}
+.hero{display:grid;grid-template-columns:1.35fr .8fr;gap:70px;align-items:center;padding-top:85px;padding-bottom:85px}.eyebrow{font-size:11px;letter-spacing:2px;font-weight:700;color:var(--teal);margin:0 0 16px}.hero h1{font-size:clamp(38px,5.4vw,64px);letter-spacing:-2px;margin:0 0 20px}.hero h1 span{color:var(--teal)}.lead{font-size:19px;color:#475569;max-width:680px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0}.button{display:inline-block;text-decoration:none;padding:12px 18px;border-radius:7px;font-weight:700;font-size:13px}.primary{background:var(--teal);color:white}.secondary{border:1px solid #cbd5e1;color:var(--ink)}.quick-facts{display:flex;gap:35px;margin-top:35px}.quick-facts div{display:grid}.quick-facts small{color:var(--muted)}.portrait-wrap{position:relative;max-width:360px;justify-self:end}.portrait-accent{position:absolute;inset:20px -18px -18px 20px;background:#d8eeeb;border-radius:18px}.portrait{position:relative;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:15px;background:#e2e8f0}.portrait-caption{position:absolute;bottom:14px;left:14px;background:white;padding:9px 13px;border-radius:7px;font-size:12px;font-weight:700}.status-dot{display:inline-block;width:8px;height:8px;background:#16a34a;border-radius:50%;margin-right:7px}
+.intro-band{background:#f1f7f6;padding:38px 0}.intro-grid{display:grid;grid-template-columns:.55fr 1.45fr;gap:45px;align-items:start}.intro-grid p:last-child{margin:0;font-size:17px;color:#475569}
+.section{padding-top:78px;padding-bottom:78px}.section-heading{display:flex;justify-content:space-between;gap:30px;align-items:end;margin-bottom:35px}.section-heading h2,.extras h2,.contact-inner h2{font-size:clamp(28px,4vw,42px);letter-spacing:-1.2px;margin:0}.section-note{max-width:330px;color:var(--muted);font-size:14px}.timeline{border-left:2px solid #cfe5e2;margin-left:115px}.timeline-item{display:grid;grid-template-columns:100px 1fr;gap:30px;position:relative;padding:0 0 30px 28px}.timeline-item:before{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--teal);left:-6px;top:5px}.year{text-align:right;color:var(--teal);font-weight:700;font-size:13px}.timeline-content h3{margin:0 0 8px;font-size:18px}.timeline-content p{margin:0;color:var(--muted)}.tag,.skill-list span{display:inline-block;background:#e8f3f1;color:#17645e;border-radius:30px;padding:5px 10px;font-size:11px;margin:10px 5px 0 0}
+.education-section,.publications-section{background:var(--soft)}.education-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.edu-card{background:white;border:1px solid var(--line);border-radius:12px;padding:22px}.edu-card.featured{border-top:4px solid var(--teal)}.edu-year,.pub-year{font-size:12px;color:var(--teal);font-weight:700}.edu-card h3{font-size:17px;margin:12px 0 7px}.edu-card p{color:var(--muted);margin:0;font-size:13px}
+.skills-layout{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px}.skills-panel,.courses-panel{border:1px solid var(--line);border-radius:12px;padding:25px}.skills-panel h3,.courses-panel h3{margin:0 0 18px}.skill-list{display:flex;flex-wrap:wrap}.skill-list span{margin:0 7px 8px 0}.course-list{list-style:none;padding:0;margin:0}.course-list li{display:flex;gap:20px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}.course-list b{color:var(--teal);min-width:42px}
+.publication-list article{display:grid;grid-template-columns:65px 1fr;gap:20px;padding:20px 0;border-bottom:1px solid var(--line)}.publication-list h3{font-size:16px;margin:0 0 6px}.publication-list p{margin:0 0 5px;color:var(--muted);font-size:13px}.publication-list a{font-size:12px;font-weight:700;text-decoration:none}
+.extras{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px}.extras p{color:#526174;margin-top:0}
+.visor-container{margin-top:25px}.visor-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:15px}.visor-panel{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:18px}.visor-panel h3{font-size:16px;margin:0 0 18px}.panel-group{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}.panel-group h4{font-size:13px;margin:0 0 12px}.layer-control{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:11px;cursor:pointer}.layer-control input{accent-color:var(--teal)}.visor-layer{margin-bottom:17px}.visor-layer-header{display:flex;justify-content:space-between;gap:6px;font-size:12px;margin-bottom:6px}.visor-layer-header label{display:flex;gap:6px;align-items:center;cursor:pointer}.visor-layer input[type=range]{width:100%;accent-color:var(--teal)}.visor-map-wrapper{height:590px;min-width:0;overflow:hidden;border-radius:12px;border:1px solid #cbd5e1}#map{height:100%;width:100%;background:#e2e8f0}#visor-status,#downloads-status{font-size:12px;color:var(--muted);line-height:1.6}.visor-footer{font-size:12px;color:#94a3b8;margin-top:12px}
+.downloads-container{margin-top:25px}.downloads-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.downloads-toolbar input{flex:1;min-width:220px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}.downloads-toolbar button,.download-button{background:var(--teal);color:white;border:0;border-radius:7px;padding:10px 14px;cursor:pointer;text-decoration:none;font:600 12px "DM Sans",sans-serif;display:inline-flex;align-items:center;gap:7px}.downloads-toolbar button:hover,.download-button:hover{background:var(--teal-dark)}.student-card{border:1px solid var(--line);border-radius:12px;padding:20px;margin:14px 0;background:white}.student-card h3{font-size:17px;margin:0 0 12px}.student-layer{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 0;border-top:1px solid var(--line);font-size:13px}.student-layer span{overflow-wrap:anywhere}.download-note{font-size:12px;color:var(--muted)}
+.contact-section{background:#123c3b;color:white;padding:65px 0}.contact-inner .eyebrow{color:#9edbd3}.contact-inner h2{margin-bottom:25px}.button.light{background:white;color:var(--teal-dark)}.footer{background:#0b2929;color:#cbd5e1;padding:20px 0;font-size:12px}.footer .wrap{display:flex;justify-content:space-between;gap:15px}
+@media(max-width:850px){.nav{gap:10px}.nav a{font-size:11px}.hero{gap:35px}.visor-layout{grid-template-columns:1fr}.visor-map-wrapper{height:480px}.education-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.menu-toggle{display:block}.nav{display:none;position:absolute;top:58px;left:0;right:0;background:white;padding:18px 22px;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start}.nav.open{display:flex}.hero{grid-template-columns:1fr;padding-top:55px;padding-bottom:55px}.portrait-wrap{justify-self:center;width:min(290px,85%);grid-row:1}.intro-grid,.extras,.skills-layout{grid-template-columns:1fr;gap:15px}.section{padding-top:55px;padding-bottom:55px}.section-heading{display:block}.section-note{margin-top:15px}.timeline{margin-left:0}.timeline-item{grid-template-columns:82px 1fr;gap:15px;padding-left:20px}.education-grid{grid-template-columns:1fr}.quick-facts{gap:18px}.publication-list article{grid-template-columns:48px 1fr}.footer .wrap{flex-direction:column}.visor-map-wrapper{height:420px}.student-layer{align-items:flex-start;flex-direction:column}}
 </style>
-
 </head>
-
 <body>
-
 <header class="site-header">
-
-<a class="brand" href="#inicio">DS<span>.</span></a>
-
-<button class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
-
-<nav class="nav" aria-label="Navegación principal">
-<a href="#trayectoria">Trayectoria</a>
-<a href="#formacion">Formación</a>
-<a href="#especialidades">Especialidades</a>
-<a href="#publicaciones">Publicaciones</a>
-<a href="#visor-geografico">Visor geográfico</a>
-<a class="nav-contact" href="mailto:denis.salas.gonzalez@una.cr">Contacto</a>
-</nav>
-
+  <a class="brand" href="#inicio">DS<span>.</span></a>
+  <button class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+  <nav class="nav" aria-label="Navegación principal">
+    <a href="#trayectoria">Trayectoria</a><a href="#formacion">Formación</a>
+    <a href="#especialidades">Especialidades</a><a href="#publicaciones">Publicaciones</a>
+    <a href="#visor-geografico">Visor geográfico</a><a href="#descargas-geoserver">Descargas</a>
+    <a class="nav-contact" href="#contacto">Contacto</a>
+  </nav>
 </header>
-
 <main id="inicio">
-
-<!-- PRESENTACIÓN -->
-
 <section class="hero wrap">
-
-<div class="hero-copy">
-
-<p class="eyebrow">GEOGRAFÍA · INVESTIGACIÓN · GEOTECNOLOGÍAS</p>
-
-<h1>Denis Mauricio<br><span>Salas González</span></h1>
-
-<p class="lead">
-Geógrafo, docente e investigador con experiencia en Sistemas de Información Geográfica, cartografía digital, análisis espacial y estudios hidrogeomorfológicos.
-</p>
-
-<div class="hero-actions">
-<a class="button primary" href="#trayectoria">Conocer mi trayectoria</a>
-<a class="button secondary" href="mailto:denis.salas.gonzalez@una.cr">Contactarme</a>
-</div>
-
-<div class="quick-facts">
-<div>
-<strong>2017–actualidad</strong>
-<small>IRET · Universidad Nacional</small>
-</div>
-
-<div>
-<strong>Geografía</strong>
-<small>UCR · Bachillerato y Licenciatura</small>
-</div>
-</div>
-
-</div>
-
-<div class="portrait-wrap">
-<div class="portrait-accent"></div>
-
-<img class="portrait" src="foto-denis-salas.jpg" alt="Fotografía de Denis Mauricio Salas González">
-
-<div class="portrait-caption">
-<span class="status-dot"></span>
-Geógrafo · Costa Rica
-</div>
-</div>
-
+  <div class="hero-copy">
+    <p class="eyebrow">GEOGRAFÍA · INVESTIGACIÓN · GEOTECNOLOGÍAS</p>
+    <h1>Denis Mauricio<br><span>Salas González</span></h1>
+    <p class="lead">Geógrafo, docente e investigador con experiencia en Sistemas de Información Geográfica, cartografía digital, análisis espacial y estudios hidrogeomorfológicos.</p>
+    <div class="hero-actions"><a class="button primary" href="#trayectoria">Conocer mi trayectoria</a><a class="button secondary" href="mailto:denis.salas.gonzalez@una.cr">Contactarme</a></div>
+    <div class="quick-facts"><div><strong>2017–actualidad</strong><small>IRET · Universidad Nacional</small></div><div><strong>Geografía</strong><small>UCR · Bachillerato y Licenciatura</small></div></div>
+  </div>
+  <div class="portrait-wrap"><div class="portrait-accent"></div><img class="portrait" src="foto-denis-salas.jpg" alt="Fotografía de Denis Mauricio Salas González"><div class="portrait-caption"><span class="status-dot"></span>Geógrafo · Costa Rica</div></div>
 </section>
-
-<!-- PERFIL -->
-
-<section class="intro-band">
-<div class="wrap intro-grid">
-
-<p class="eyebrow">PERFIL PROFESIONAL</p>
-
-<p>
-Mi trabajo integra el conocimiento geográfico y las herramientas geoespaciales para investigar el territorio, comprender procesos ambientales y apoyar la toma de decisiones. He participado en proyectos universitarios, consultorías y publicaciones científicas en Costa Rica y otros espacios académicos internacionales.
-</p>
-
-</div>
-</section>
-
-<!-- TRAYECTORIA -->
+<section class="intro-band"><div class="wrap intro-grid"><p class="eyebrow">PERFIL PROFESIONAL</p><p>Mi trabajo integra el conocimiento geográfico y las herramientas geoespaciales para investigar el territorio, comprender procesos ambientales y apoyar la toma de decisiones. He participado en proyectos universitarios, consultorías y publicaciones científicas en Costa Rica y otros espacios académicos internacionales.</p></div></section>
 
 <section class="section wrap" id="trayectoria">
-
-<div class="section-heading">
-<div>
-<p class="eyebrow">EXPERIENCIA</p>
-<h2>Una carrera construida<br>con investigación y territorio.</h2>
-</div>
-
-<p class="section-note">
-Hitos seleccionados de la trayectoria académica y profesional.
-</p>
-</div>
-
-<div class="timeline">
-
-<article class="timeline-item">
-<div class="year">2017 — hoy</div>
-<div class="timeline-content">
-<h3>Profesor e investigador · IRET</h3>
-<p>Instituto Regional de Estudios en Sustancias Tóxicas, Universidad Nacional. Encargado de la Oficina de Sistemas de Información Geográfica.</p>
-<span class="tag">Universidad Nacional</span>
-</div>
-</article>
-
-<article class="timeline-item">
-<div class="year">2012 — 2017</div>
-<div class="timeline-content">
-<h3>Consultor independiente</h3>
-<p>Desarrollo de trabajos profesionales vinculados con geografía, cartografía y herramientas de información territorial.</p>
-</div>
-</article>
-
-<article class="timeline-item">
-<div class="year">2000 — 2012</div>
-<div class="timeline-content">
-<h3>Docencia y gestión de laboratorios SIG · UCR</h3>
-<p>Profesional y encargado del Laboratorio de Cartografía Digital y Sistemas de Información Geográfica de la Escuela de Geografía. Docencia universitaria en geografía regional, cartografía digital, SIG y geoestadística.</p>
-<span class="tag">Docencia universitaria</span>
-<span class="tag">Cartografía digital</span>
-</div>
-</article>
-
-<article class="timeline-item">
-<div class="year">1997 — 2000</div>
-<div class="timeline-content">
-<h3>Investigación y proyectos geográficos</h3>
-<p>Participación en estudios hidrogeomorfológicos, sedimentológicos, ambientales y de cartografía digital.</p>
-</div>
-</article>
-
-</div>
+  <div class="section-heading"><div><p class="eyebrow">EXPERIENCIA</p><h2>Una carrera construida<br>con investigación y territorio.</h2></div><p class="section-note">Hitos seleccionados de la trayectoria académica y profesional.</p></div>
+  <div class="timeline">
+    <article class="timeline-item"><div class="year">2017 — hoy</div><div class="timeline-content"><h3>Profesor e investigador · IRET</h3><p>Instituto Regional de Estudios en Sustancias Tóxicas, Universidad Nacional. Encargado de la Oficina de Sistemas de Información Geográfica.</p><span class="tag">Universidad Nacional</span></div></article>
+    <article class="timeline-item"><div class="year">2012 — 2017</div><div class="timeline-content"><h3>Consultor independiente</h3><p>Desarrollo de trabajos profesionales vinculados con geografía, cartografía y herramientas de información territorial.</p></div></article>
+    <article class="timeline-item"><div class="year">2000 — 2012</div><div class="timeline-content"><h3>Docencia y gestión de laboratorios SIG · UCR</h3><p>Profesional y encargado del Laboratorio de Cartografía Digital y Sistemas de Información Geográfica de la Escuela de Geografía. Docencia universitaria en geografía regional, cartografía digital, SIG y geoestadística.</p><span class="tag">Docencia universitaria</span><span class="tag">Cartografía digital</span></div></article>
+    <article class="timeline-item"><div class="year">1997 — 2000</div><div class="timeline-content"><h3>Investigación y proyectos geográficos</h3><p>Participación en estudios hidrogeomorfológicos, sedimentológicos, ambientales y de cartografía digital, incluidos trabajos en Caño Negro y Mata de Limón.</p></div></article>
+  </div>
 </section>
 
-<!-- FORMACIÓN -->
-
-<section class="section education-section" id="formacion">
-<div class="wrap">
-
-<div class="section-heading">
-<div>
-<p class="eyebrow">FORMACIÓN ACADÉMICA</p>
-<h2>Aprendizaje continuo.</h2>
-</div>
-</div>
-
-<div class="education-grid">
-
-<article class="edu-card featured">
-<span class="edu-year">2020</span>
-<h3>Máster en Administración Educativa</h3>
-<p>Universidad Americana</p>
-</article>
-
-<article class="edu-card">
-<span class="edu-year">2000</span>
-<h3>Licenciatura en Geografía</h3>
-<p>Universidad de Costa Rica</p>
-</article>
-
-<article class="edu-card">
-<span class="edu-year">1996</span>
-<h3>Bachillerato en Geografía</h3>
-<p>Universidad de Costa Rica</p>
-</article>
-
-<article class="edu-card">
-<span class="edu-year">En curso</span>
-<h3>Maestría en Teledetección y SIG</h3>
-<p>Universidad Andina Simón Bolívar, Sucre, Bolivia.</p>
-</article>
-
-<article class="edu-card">
-<span class="edu-year">Posgrado</span>
-<h3>Maestría en Geografía</h3>
-<p>Egresado · Universidad de Costa Rica</p>
-</article>
-
-<article class="edu-card">
-<span class="edu-year">Posgrado</span>
-<h3>Maestría en SIG y Teledetección</h3>
-<p>Primer año aprobado · UNA–UCR</p>
-</article>
-
-</div>
-</div>
-</section>
-
-<!-- ESPECIALIDADES -->
+<section class="section education-section" id="formacion"><div class="wrap">
+  <div class="section-heading"><div><p class="eyebrow">FORMACIÓN ACADÉMICA</p><h2>Aprendizaje continuo.</h2></div></div>
+  <div class="education-grid">
+    <article class="edu-card featured"><span class="edu-year">2020</span><h3>Máster en Administración Educativa</h3><p>Universidad Americana</p></article>
+    <article class="edu-card"><span class="edu-year">2000</span><h3>Licenciatura en Geografía</h3><p>Universidad de Costa Rica</p></article>
+    <article class="edu-card"><span class="edu-year">1996</span><h3>Bachillerato en Geografía</h3><p>Universidad de Costa Rica</p></article>
+    <article class="edu-card"><span class="edu-year">En curso</span><h3>Maestría en Teledetección y SIG</h3><p>Universidad Andina Simón Bolívar, Sucre, Bolivia (modalidad virtual).</p></article>
+    <article class="edu-card"><span class="edu-year">Posgrado</span><h3>Maestría en Geografía</h3><p>Egresado · Universidad de Costa Rica</p></article>
+    <article class="edu-card"><span class="edu-year">Posgrado</span><h3>Maestría en SIG y Teledetección</h3><p>Primer año aprobado · Programa UNA–UCR</p></article>
+  </div>
+</div></section>
 
 <section class="section wrap" id="especialidades">
-
-<div class="section-heading">
-<div>
-<p class="eyebrow">CONOCIMIENTOS Y ACTUALIZACIÓN</p>
-<h2>Herramientas para<br>leer el territorio.</h2>
-</div>
-</div>
-
-<div class="skills-layout">
-
-<div class="skills-panel">
-<h3>Herramientas y tecnologías</h3>
-<div class="skill-list">
-<span>ArcGIS Pro / ArcGIS Desktop</span>
-<span>Teledetección e imágenes satelitales</span>
-<span>ENVI · ERDAS Imagine</span>
-<span>IDRISI</span>
-<span>MapInfo</span>
-<span>Surfer</span>
-<span>VarioWin</span>
-<span>GPS</span>
-<span>Microsoft Office</span>
-</div>
-</div>
-
-<div class="courses-panel">
-<h3>Cursos y actualización seleccionada</h3>
-<ul class="course-list">
-<li><b>2022</b><span>Análisis espacial con ArcGIS Pro</span></li>
-<li><b>2020</b><span>Cartography · Esri</span></li>
-<li><b>2020</b><span>Buenas prácticas en investigación biomédica · CONIS</span></li>
-<li><b>2010</b><span>Análisis espacial con SIG</span></li>
-<li><b>2009</b><span>Análisis integrado de cuencas hidrográficas</span></li>
-<li><b>2001</b><span>Curso Internacional de SIG y Teledetección</span></li>
-<li><b>1998</b><span>Tratamiento de imágenes RADARSAT</span></li>
-</ul>
-</div>
-
-</div>
-
+  <div class="section-heading"><div><p class="eyebrow">CONOCIMIENTOS Y ACTUALIZACIÓN</p><h2>Herramientas para<br>leer el territorio.</h2></div></div>
+  <div class="skills-layout">
+    <div class="skills-panel"><h3>Herramientas y tecnologías</h3><div class="skill-list"><span>ArcGIS Pro / ArcGIS Desktop</span><span>Teledetección e imágenes satelitales</span><span>ENVI · ERDAS Imagine</span><span>IDRISI</span><span>MapInfo</span><span>Surfer</span><span>VarioWin</span><span>GPS</span><span>Microsoft Office</span><span>Análisis espacial</span><span>Cartografía temática</span><span>Gestión territorial</span></div></div>
+    <div class="courses-panel"><h3>Cursos y actualización seleccionada</h3><ul class="course-list">
+      <li><b>2022</b><span>Análisis espacial con ArcGIS Pro · Geotecnologías</span></li><li><b>2020</b><span>Cartography · Esri</span></li><li><b>2020</b><span>Buenas prácticas en investigación biomédica · CONIS</span></li><li><b>2010</b><span>Modelado cartográfico y evaluación multicriterio con SIG</span></li><li><b>2009</b><span>Análisis integrado de cuencas hidrográficas · UAEM/UCR</span></li><li><b>2001</b><span>Curso Internacional de SIG y Teledetección</span></li><li><b>1998</b><span>Tratamiento de imágenes RADARSAT</span></li>
+    </ul></div>
+  </div>
 </section>
 
-<!-- PUBLICACIONES -->
+<section class="section publications-section" id="publicaciones"><div class="wrap">
+  <div class="section-heading"><div><p class="eyebrow">PRODUCCIÓN ACADÉMICA</p><h2>Investigación que<br>se comparte.</h2></div></div>
+  <div class="publication-list">
+    <article><span class="pub-year">2025</span><div><h3>Pesticide contamination and antimicrobial resistance: Two threats to the Neotropical Otter (Lontra longicaudis) in the Peñas Blancas River Basin, Costa Rica.</h3><p>Environmental Toxicology and Pharmacology.</p><a href="https://doi.org/10.1016/j.etap.2025.104743" target="_blank" rel="noopener">Consultar publicación →</a></div></article>
+    <article><span class="pub-year">2024</span><div><h3>A multidisciplinary approach to analyze the antimicrobial resistance in natural ecosystems.</h3><p>Environmental Research.</p><a href="https://doi.org/10.1016/j.envres.2024.118549" target="_blank" rel="noopener">Consultar publicación →</a></div></article>
+    <article><span class="pub-year">2023</span><div><h3>A case study on pharmaceutical residues and antimicrobial resistance genes in Costa Rican rivers: A possible route of contamination for feline and other species.</h3><p>Environmental Research.</p><a href="https://doi.org/10.1016/j.envres.2023.117665" target="_blank" rel="noopener">Consultar publicación →</a></div></article>
+    <article><span class="pub-year">2020</span><div><h3>Cambios en la superficie sembrada de palma aceitera en el cantón de Osa, Puntarenas. Período 2014–2018.</h3><p>Revista Geográfica de América Central, 65(2), 93–119.</p><a href="https://doi.org/10.15359/rgac.65-2.4" target="_blank" rel="noopener">Consultar publicación →</a></div></article>
+    <article><span class="pub-year">2011</span><div><h3>Estudio hidrogeomorfológico y análisis sedimentológico de la sección alta de la cuenca del río Aranjuez.</h3><p>Revista Geográfica de América Central · Número especial EGAL.</p></div></article>
+    <article><span class="pub-year">2001</span><div><h3>Degradación del Sistema Lagunar Caño Negro (norte costarricense) por sedimentación.</h3><p>Revista Ciencias Ambientales, n.º 21.</p></div></article>
+  </div>
+</div></section>
 
-<section class="section publications-section" id="publicaciones">
-<div class="wrap">
-
-<div class="section-heading">
-<div>
-<p class="eyebrow">PRODUCCIÓN ACADÉMICA</p>
-<h2>Investigación que<br>se comparte.</h2>
-</div>
-</div>
-
-<div class="publication-list">
-
-<article>
-<span class="pub-year">2025</span>
-<div>
-<h3>Pesticide contamination and antimicrobial resistance: Two threats to the Neotropical Otter (Lontra longicaudis) in the Peñas Blancas River Basin, Costa Rica.</h3>
-<p>Environmental Toxicology and Pharmacology.</p>
-<a href="https://doi.org/10.1016/j.etap.2025.104743" target="_blank" rel="noopener">Consultar publicación →</a>
-</div>
-</article>
-
-<article>
-<span class="pub-year">2024</span>
-<div>
-<h3>A multidisciplinary approach to analyze the antimicrobial resistance in natural ecosystems.</h3>
-<p>Environmental Research.</p>
-<a href="https://doi.org/10.1016/j.envres.2024.118549" target="_blank" rel="noopener">Consultar publicación →</a>
-</div>
-</article>
-
-<article>
-<span class="pub-year">2023</span>
-<div>
-<h3>A case study on pharmaceutical residues and antimicrobial resistance genes in Costa Rican rivers.</h3>
-<p>Environmental Research.</p>
-<a href="https://doi.org/10.1016/j.envres.2023.117665" target="_blank" rel="noopener">Consultar publicación →</a>
-</div>
-</article>
-
-<article>
-<span class="pub-year">2020</span>
-<div>
-<h3>Cambios en la superficie sembrada de palma aceitera en el cantón de Osa, Puntarenas. Período 2014–2018.</h3>
-<p>Revista Geográfica de América Central.</p>
-<a href="https://doi.org/10.15359/rgac.65-2.4" target="_blank" rel="noopener">Consultar publicación →</a>
-</div>
-</article>
-
-<article>
-<span class="pub-year">2011</span>
-<div>
-<h3>Estudio hidrogeomorfológico y análisis sedimentológico de la sección alta de la cuenca del río Aranjuez.</h3>
-<p>Revista Geográfica de América Central.</p>
-</div>
-</article>
-
-<article>
-<span class="pub-year">2001</span>
-<div>
-<h3>Degradación del Sistema Lagunar Caño Negro por sedimentación.</h3>
-<p>Revista Ciencias Ambientales.</p>
-</div>
-</article>
-
-</div>
-</div>
-</section>
-
-<!-- PARTICIPACIÓN ACADÉMICA -->
-
-<section class="section wrap extras">
-<div>
-<p class="eyebrow">PARTICIPACIÓN ACADÉMICA</p>
-<h2>Colaboración y comunidad.</h2>
-</div>
-
-<div>
-<p>Integrante de comisiones organizadoras de encuentros y congresos académicos, entre ellos el XIII Encuentro de Geógrafos de América Latina (2011), el II Congreso Regional de Ciencias de la Tierra y el Mar (2024–2025) y el III Congreso Regional (2026–2027).</p>
-<p>Participación en el Congreso Mundial de Geociencias en Perugia, Italia (2007), así como ponencias y pósteres en encuentros internacionales.</p>
-</div>
-</section>
-
-<!-- =====================================
-     VISOR GEOGRÁFICO
-===================================== -->
+<section class="section wrap extras"><div><p class="eyebrow">PARTICIPACIÓN ACADÉMICA</p><h2>Colaboración y comunidad.</h2></div><div><p>Integrante de comisiones organizadoras de encuentros y congresos académicos, entre ellos el XIII Encuentro de Geógrafos de América Latina (2011), el II Congreso Regional de Ciencias de la Tierra y el Mar (2024–2025) y el III Congreso Regional (2026–2027).</p><p>Participación en el Congreso Mundial de Geociencias en Perugia, Italia (2007), así como ponencias y pósteres en encuentros internacionales.</p></div></section>
 
 <section class="section wrap" id="visor-geografico">
-
-<div class="section-heading">
-<div>
-<p class="eyebrow">GEOTECNOLOGÍAS Y CARTOGRAFÍA</p>
-<h2>Visor geográfico<br>de Costa Rica.</h2>
-</div>
-
-<p class="section-note">
-Exploración cartográfica mediante servicios geográficos WMS de GeoServer.
-</p>
-</div>
-
-<div class="visor-container">
-
-<div class="visor-intro">
-<h3>Explorador de información territorial</h3>
-<p>
-Activa y desactiva las capas geográficas y ajusta su transparencia.
-</p>
-</div>
-
-<div class="visor-layout">
-
-<aside class="visor-panel">
-
-<h3>Contenido cartográfico</h3>
-
-<div class="panel-group">
-
-<h4>Mapa base</h4>
-
-<label class="layer-control">
-<input type="radio" name="basemap" value="osm" checked>
-OpenStreetMap
-</label>
-
-<label class="layer-control">
-<input type="radio" name="basemap" value="satellite">
-Imagen satelital
-</label>
-
-</div>
-
-<div class="panel-group">
-<h4>Capas temáticas</h4>
-<div id="layer-list"></div>
-</div>
-
-<div class="panel-group">
-<h4>Estado del visor</h4>
-<div id="visor-status">Inicializando...</div>
-</div>
-
-</aside>
-
-<div class="visor-map-wrapper">
-<div id="map"></div>
-</div>
-
-</div>
-
-<p class="visor-footer">
-Cartografía digital · OpenLayers · GeoServer
-</p>
-
-</div>
-
+  <div class="section-heading"><div><p class="eyebrow">GEOTECNOLOGÍAS Y CARTOGRAFÍA</p><h2>Visor geográfico<br>de Costa Rica.</h2></div><p class="section-note">Exploración cartográfica mediante servicios geográficos WMS de GeoServer.</p></div>
+  <div class="visor-container"><p>Activa o desactiva las capas temáticas y ajusta su transparencia.</p>
+    <div class="visor-layout">
+      <aside class="visor-panel"><h3>Contenido cartográfico</h3>
+        <div class="panel-group"><h4>Mapa base</h4>
+          <label class="layer-control"><input type="radio" name="basemap" value="osm" checked> OpenStreetMap</label>
+          <label class="layer-control"><input type="radio" name="basemap" value="satellite"> Imagen satelital</label>
+        </div>
+        <div class="panel-group"><h4>Capas temáticas</h4><div id="layer-list"></div></div>
+        <div class="panel-group"><h4>Estado del visor</h4><div id="visor-status" role="status">Inicializando mapa...</div></div>
+      </aside>
+      <div class="visor-map-wrapper"><div id="map" aria-label="Mapa interactivo de Costa Rica"></div></div>
+    </div>
+    <p class="visor-footer">Cartografía digital · OpenLayers · GeoServer. La disponibilidad de las capas depende del servicio remoto.</p>
+  </div>
 </section>
 
-<!-- CONTACTO -->
-
-<section class="contact-section" id="contacto">
-
-<div class="wrap contact-inner">
-
-<p class="eyebrow">CONTACTO PROFESIONAL</p>
-
-<h2>Conversemos sobre<br>geografía y proyectos.</h2>
-
-<a class="button light" href="mailto:denis.salas.gonzalez@una.cr">
-denis.salas.gonzalez@una.cr
-</a>
-
-</div>
-
+<section class="section wrap" id="descargas-geoserver">
+  <div class="section-heading"><div><p class="eyebrow">GEOSERVER · TRABAJO ESTUDIANTIL</p><h2>Gestión de descargas<br>de capas geográficas.</h2></div><p class="section-note">Consulta las capas publicadas por los estudiantes y descarga sus datos geográficos en formato KML.</p></div>
+  <div class="downloads-container">
+    <div class="downloads-toolbar"><input type="search" id="student-search" placeholder="Buscar estudiante o capa..." aria-label="Buscar estudiante o capa"><button type="button" id="refresh-downloads">Actualizar catálogo</button></div>
+    <p id="downloads-status" role="status">Consultando catálogo de GeoServer...</p>
+    <div id="student-downloads-list"></div>
+    <p class="download-note">La agrupación automática requiere que los nombres de las capas comiencen con el apellido, seguido de guion bajo o guion. Ejemplo: VARGAS_Cobertura. Solo se mostrarán las capas visibles para el servicio WFS.</p>
+  </div>
 </section>
 
+<section class="contact-section" id="contacto"><div class="wrap contact-inner"><p class="eyebrow">CONTACTO PROFESIONAL</p><h2>Conversemos sobre<br>geografía y proyectos.</h2><a class="button light" href="mailto:denis.salas.gonzalez@una.cr">denis.salas.gonzalez@una.cr</a></div></section>
 </main>
-
-<!-- PIE DE PÁGINA -->
-
-<footer class="footer">
-<div class="wrap">
-<span>© <span id="year"></span> Denis Mauricio Salas González</span>
-<span>Currículum profesional · Costa Rica</span>
-</div>
-</footer>
-
-<!-- LIBRERÍAS Y SCRIPTS -->
+<footer class="footer"><div class="wrap"><span>© <span id="year"></span> Denis Mauricio Salas González</span><span>Currículum profesional · Costa Rica</span></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/ol@9.2.4/dist/ol.js"></script>
-
-<script src="script.js"></script>
-
-<script src="visor.js"></script>
-
 <script>
-document.getElementById('year').textContent =
-new Date().getFullYear();
+/* Menú móvil y año */
+document.querySelector(".menu-toggle").addEventListener("click",function(){
+  const nav=document.querySelector(".nav"); const opened=nav.classList.toggle("open");
+  this.setAttribute("aria-expanded",String(opened));
+});
+document.querySelectorAll(".nav a").forEach(a=>a.addEventListener("click",()=>document.querySelector(".nav").classList.remove("open")));
+document.getElementById("year").textContent=new Date().getFullYear();
+
+/* VISOR OPENLAYERS */
+(function(){
+  const status=document.getElementById("visor-status");
+  if(!window.ol){status.textContent="No se pudo cargar OpenLayers. Comprueba tu conexión.";return;}
+  const geoserver="https://geoserver.idesinde.com:8443/geoserver/ows";
+  const osm=new ol.layer.Tile({source:new ol.source.OSM(),visible:true});
+  const satellite=new ol.layer.Tile({source:new ol.source.XYZ({
+    url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attributions:"Tiles © Esri"
+  }),visible:false});
+  const layerDefinitions=[
+    {title:"Áreas",name:"salas:AreasPCRPB",visible:true},
+    {title:"Ríos",name:"salas:rioscrpb",visible:false},
+    {title:"Poblados",name:"salas:PobladosCRPB",visible:false}
+  ];
+  const overlays=layerDefinitions.map(def=>{
+    const layer=new ol.layer.Tile({
+      source:new ol.source.TileWMS({
+        url:geoserver,
+        params:{LAYERS:def.name,STYLES:"",FORMAT:"image/png",TRANSPARENT:true,VERSION:"1.1.1"},
+        serverType:"geoserver",
+        crossOrigin:"anonymous"
+      }),
+      visible:def.visible,
+      opacity:0.8
+    });
+    layer.set("title",def.title);layer.set("layerName",def.name);
+    return layer;
+  });
+  const map=new ol.Map({
+    target:"map",
+    layers:[osm,satellite,...overlays],
+    view:new ol.View({center:ol.proj.fromLonLat([-84.1,9.9]),zoom:7}),
+    controls:ol.control.defaults().extend([new ol.control.ScaleLine()])
+  });
+  const layerList=document.getElementById("layer-list");
+  overlays.forEach(layer=>{
+    const wrapper=document.createElement("div");wrapper.className="visor-layer";
+    const header=document.createElement("div");header.className="visor-layer-header";
+    const label=document.createElement("label");const checkbox=document.createElement("input");
+    checkbox.type="checkbox";checkbox.checked=layer.getVisible();
+    checkbox.addEventListener("change",()=>layer.setVisible(checkbox.checked));
+    const name=document.createElement("span");name.textContent=layer.get("title");
+    label.append(checkbox,name);
+    const value=document.createElement("span");value.textContent="80%";
+    header.append(label,value);
+    const range=document.createElement("input");range.type="range";range.min="0";range.max="100";range.value="80";range.setAttribute("aria-label","Transparencia "+layer.get("title"));
+    range.addEventListener("input",()=>{const opacity=Number(range.value)/100;layer.setOpacity(opacity);value.textContent=range.value+"%";});
+    wrapper.append(header,range);layerList.appendChild(wrapper);
+  });
+  document.querySelectorAll('input[name="basemap"]').forEach(input=>input.addEventListener("change",()=>{
+    const isSatellite=input.value==="satellite"&&input.checked;
+    satellite.setVisible(isSatellite);osm.setVisible(!isSatellite);
+  }));
+  let failed=false;
+  overlays.forEach(layer=>layer.getSource().on("tileloaderror",()=>{if(!failed){failed=true;status.textContent="El mapa base está disponible, pero una o más capas WMS no respondieron. Verifica nombres publicados, permisos y CORS en GeoServer.";}}));
+  map.once("rendercomplete",()=>{if(!failed)status.textContent="Visor listo. Activa las capas temáticas desde el panel.";});
+  setTimeout(()=>{if(status.textContent==="Inicializando mapa...")status.textContent="Mapa cargado. Si una capa no aparece, revisa el servicio WMS y el sistema de referencia publicado.";},5000);
+})();
 </script>
 
+<script>
+/* GESTIÓN AUTOMÁTICA DE DESCARGAS WFS/KML */
+(function(){
+  const WFS_URL="https://geoserver.idesinde.com:8443/geoserver/ows";
+  const list=document.getElementById("student-downloads-list");
+  const status=document.getElementById("downloads-status");
+  const search=document.getElementById("student-search");
+  const refresh=document.getElementById("refresh-downloads");
+  let groups={};
+
+  function getLocalName(name){return name.includes(":")?name.split(":").pop():name;}
+  function getSurname(layerName){
+    const local=getLocalName(layerName);
+    const match=local.match(/^([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)[_-]/);
+    return match?match[1].toLocaleUpperCase("es-CR"):"SIN APELLIDO IDENTIFICADO";
+  }
+  function kmlUrl(layerName){
+    const params=new URLSearchParams({
+      service:"WFS",version:"1.0.0",request:"GetFeature",
+      typeName:layerName,outputFormat:"KML"
+    });
+    return WFS_URL+"?"+params.toString();
+  }
+  function render(){
+    const term=search.value.trim().toLocaleUpperCase("es-CR");
+    list.replaceChildren();
+    let shown=0;
+    Object.keys(groups).sort((a,b)=>a.localeCompare(b,"es")).forEach(surname=>{
+      const layers=groups[surname].filter(layer=>{
+        const local=getLocalName(layer).toLocaleUpperCase("es-CR");
+        return !term||surname.includes(term)||local.includes(term);
+      });
+      if(!layers.length)return;
+      shown++;
+      const card=document.createElement("article");card.className="student-card";
+      const heading=document.createElement("h3");heading.textContent="Estudiante: "+surname;card.appendChild(heading);
+      layers.forEach(layer=>{
+        const row=document.createElement("div");row.className="student-layer";
+        const label=document.createElement("span");label.textContent=layer;
+        const link=document.createElement("a");link.className="download-button";link.href=kmlUrl(layer);
+        link.textContent="↓ Descargar KML";link.target="_blank";link.rel="noopener";
+        row.append(label,link);card.appendChild(row);
+      });
+      list.appendChild(card);
+    });
+    if(!shown){const p=document.createElement("p");p.textContent="No se encontraron capas que coincidan con la búsqueda.";list.appendChild(p);}
+  }
+  async function loadCatalog(){
+    refresh.disabled=true;status.textContent="Consultando el catálogo WFS de GeoServer...";list.replaceChildren();
+    try{
+      const params=new URLSearchParams({service:"WFS",version:"1.1.0",request:"GetCapabilities"});
+      const response=await fetch(WFS_URL+"?"+params.toString());
+      if(!response.ok)throw new Error("Respuesta HTTP "+response.status);
+      const xmlText=await response.text();
+      const xml=new DOMParser().parseFromString(xmlText,"application/xml");
+      if(xml.querySelector("parsererror"))throw new Error("La respuesta WFS no es XML válido.");
+      const featureTypes=Array.from(xml.getElementsByTagNameNS("*","FeatureType"));
+      groups={};
+      featureTypes.forEach(feature=>{
+        const nameNode=feature.getElementsByTagNameNS("*","Name")[0];
+        if(!nameNode)return;
+        const layer=nameNode.textContent.trim();if(!layer)return;
+        const surname=getSurname(layer);
+        if(!groups[surname])groups[surname]=[];
+        groups[surname].push(layer);
+      });
+      render();
+      const layerCount=Object.values(groups).reduce((sum,arr)=>sum+arr.length,0);
+      status.textContent=layerCount
+        ?`Catálogo consultado: ${layerCount} capas agrupadas en ${Object.keys(groups).length} grupos.`
+        :"GeoServer respondió, pero el catálogo WFS no contiene capas publicadas.";
+    }catch(error){
+      console.error("Error consultando WFS:",error);
+      status.textContent="No se pudo leer el catálogo WFS desde esta página. Verifica que WFS esté habilitado, que el servicio sea accesible y que CORS permita el dominio de GitHub Pages.";
+      const p=document.createElement("p");p.textContent="También puedes comprobar el servicio WFS abriendo el enlace GetCapabilities del servidor en otra pestaña.";list.appendChild(p);
+    }finally{refresh.disabled=false;}
+  }
+  search.addEventListener("input",render);
+  refresh.addEventListener("click",loadCatalog);
+  loadCatalog();
+})();
+</script>
 </body>
 </html>
