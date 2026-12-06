@@ -119,6 +119,208 @@
   </main>
   <footer class="footer"><div class="wrap"><span>© <span id="year"></span> Denis Mauricio Salas González</span><span>Currículum profesional · Costa Rica</span></div></footer>
   <script src="script.js"></script>
+
+    </section>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Mapa Costa Rica - GeoServer</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/openlayers/9.2.4/ol.min.css">
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: sans-serif; }
+    #map { width: 100%; height: 100%; background: #e2e8f0; }
+
+    .layer-switcher {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 14px;
+      width: 260px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+    }
+
+    .layer-switcher h3 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+    }
+
+    .layer-item { margin-bottom: 12px; }
+    .layer-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .opacity-slider { width: 100%; }
+    #debug-log {
+      position: absolute; bottom: 10px; left: 10px; z-index: 2000;
+      background: #fee2e2; color: #991b1b; padding: 8px 12px;
+      border-radius: 6px; font-size: 12px; display: none; max-width: 90%;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="map"></div>
+  <div id="debug-log"></div>
+
+  <div class="layer-switcher">
+    <h3>Capas y Transparencia</h3>
+    <div id="layer-list"></div>
+  </div>
+
+  <script>
+    window.onerror = function(msg, url, line) {
+      const box = document.getElementById('debug-log');
+      box.style.display = 'block';
+      box.textContent = 'Error: ' + msg + ' (Línea ' + line + ')';
+    };
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/openlayers/9.2.4/dist/ol.min.js"></script>
+  <script>
+    if (typeof ol === 'undefined') {
+      throw new Error('No se pudo descargar OpenLayers desde cdnjs. Revisa tu conexión o bloqueadores de anuncios.');
+    }
+
+    const capaGoogleBase = new ol.layer.Tile({
+      title: 'Google Maps (Base)',
+      visible: true,
+      opacity: 1,
+      source: new ol.source.XYZ({
+        url: 'https://mt1.google.com/vt/lyrs=r&x={x}&y={y}&z={z}',
+        crossOrigin: 'anonymous',
+        attributions: 'Google'
+      })
+    });
+
+    const capaGoogleTrafico = new ol.layer.Tile({
+      title: 'Google Tráfico',
+      visible: true,
+      opacity: 0.7,
+      source: new ol.source.XYZ({
+        url: 'https://mt1.google.com/vt?lyrs=h@159000000,traffic|seconds_into_week:-1&style=3&x={x}&y={y}&z={z}',
+        crossOrigin: 'anonymous',
+        attributions: 'Google'
+      })
+    });
+
+    const geoserverUrl = 'https://geoserver.idesinde.com:8443/geoserver/ows';
+
+    const capaAreasProtegidas = new ol.layer.Tile({
+      title: 'Áreas Protegidas (AreasPCRPB)',
+      visible: true,
+      opacity: 1,
+      source: new ol.source.TileWMS({
+        url: geoserverUrl,
+        params: {
+          'LAYERS': 'salas:AreasPCRPB',
+          'FORMAT': 'image/png',
+          'TRANSPARENT': true
+        },
+        serverType: 'geoserver',
+        attributions: 'GeoServer IDESinde'
+      })
+    });
+
+    const capaRios = new ol.layer.Tile({
+      title: 'Ríos (rioscrpb)',
+      visible: true,
+      opacity: 1,
+      source: new ol.source.TileWMS({
+        url: geoserverUrl,
+        params: {
+          'LAYERS': 'salas:rioscrpb',
+          'FORMAT': 'image/png',
+          'TRANSPARENT': true
+        },
+        serverType: 'geoserver',
+        attributions: 'GeoServer IDESinde'
+      })
+    });
+
+    const capaPoblados = new ol.layer.Tile({
+      title: 'Poblados (PobladosCRPB)',
+      visible: true,
+      opacity: 1,
+      source: new ol.source.TileWMS({
+        url: geoserverUrl,
+        params: {
+          'LAYERS': 'salas:PobladosCRPB',
+          'FORMAT': 'image/png',
+          'TRANSPARENT': true
+        },
+        serverType: 'geoserver',
+        attributions: 'GeoServer IDESinde'
+      })
+    });
+
+    const map = new ol.Map({
+      target: 'map',
+      view: new ol.View({
+        center: ol.proj.fromLonLat([-84.09, 9.93]),
+        zoom: 8
+      }),
+      layers: [
+        capaGoogleBase,
+        capaGoogleTrafico,
+        capaAreasProtegidas,
+        capaRios,
+        capaPoblados
+      ],
+      controls: ol.control.defaults.defaults().extend([
+        new ol.control.ScaleLine({ units: 'metric', bar: true, steps: 4, text: true })
+      ])
+    });
+
+    const layerListContainer = document.getElementById('layer-list');
+    map.getLayers().getArray().slice().reverse().forEach((layer, index) => {
+      const item = document.createElement('div');
+      item.className = 'layer-item';
+
+      const header = document.createElement('div');
+      header.className = 'layer-header';
+
+      const label = document.createElement('label');
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = layer.getVisible();
+      checkbox.onchange = () => layer.setVisible(checkbox.checked);
+
+      label.appendChild(checkbox);
+      label.appendChild(document.createTextNode(' ' + (layer.get('title') || 'Capa ' + (index + 1))));
+
+      const opacityLabel = document.createElement('span');
+      opacityLabel.textContent = Math.round(layer.getOpacity() * 100) + '%';
+
+      header.appendChild(label);
+      header.appendChild(opacityLabel);
+
+      const slider = document.createElement('input');
+      slider.type = 'range';
+      slider.className = 'opacity-slider';
+      slider.min = 0;
+      slider.max = 1;
+      slider.step = 0.05;
+      slider.value = layer.getOpacity();
+      slider.oninput = () => {
+        const val = parseFloat(slider.value);
+        layer.setOpacity(val);
+        opacityLabel.textContent = Math.round(val * 100) + '%';
+      };
+
+      item.appendChild(header);
+      item.appendChild(slider);
+      layerListContainer.appendChild(item);
+    });
+  </script>
+</body>
+</html>
+
+
+  
 </body>
 </html>
 
