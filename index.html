@@ -115,209 +115,311 @@
       <div><p>Integrante de comisiones organizadoras de encuentros y congresos académicos, entre ellos el XIII Encuentro de Geógrafos de América Latina (2011), el II Congreso Regional de Ciencias de la Tierra y el Mar (2024–2025) y el III Congreso Regional (2026–2027).</p><p>El currículum también registra participación en el Congreso Mundial de Geociencias en Perugia, Italia (2007), así como ponencias y pósteres en encuentros internacionales.</p></div>
     </section>
 
-    <section class="contact-section" id="contacto"><div class="wrap contact-inner"><p class="eyebrow">CONTACTO PROFESIONAL</p><h2>Conversemos sobre<br>geografía y proyectos.</h2><a class="button light" href="mailto:denis.salas.gonzalez@una.cr">denis.salas.gonzalez@una.cr ↗</a></div></section>
+
+    <!-- VISOR CARTOGRÁFICO: sección integrada al currículum -->
+    <section class="section wrap" id="visor-cartografico">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">GEOTECNOLOGÍAS APLICADAS</p>
+          <h2>Visor cartográfico<br>de Costa Rica.</h2>
+        </div>
+        <p class="section-note">
+          Exploración de información geográfica mediante capas base y
+          servicios WMS. Active las capas y ajuste individualmente su opacidad.
+        </p>
+      </div>
+
+      <div class="cv-map-frame">
+        <div id="mapa-cv" aria-label="Mapa interactivo de Costa Rica"></div>
+        <aside class="cv-layer-panel" aria-label="Control de capas">
+          <h3>Capas y transparencia</h3>
+          <div id="lista-capas-cv"></div>
+        </aside>
+        <div id="error-mapa-cv" role="alert"></div>
+      </div>
+      <p class="cv-map-note">
+        Servicios cartográficos: Google y GeoServer IDESinde. La disponibilidad
+        de las capas depende de los servidores externos.
+      </p>
+    </section>
+
+    <section class="contact-section" id="contacto">
+      <div class="wrap contact-inner">
+        <p class="eyebrow">CONTACTO PROFESIONAL</p>
+        <h2>Conversemos sobre<br>geografía y proyectos.</h2>
+        <a class="button light" href="mailto:denis.salas.gonzalez@una.cr">denis.salas.gonzalez@una.cr ↗</a>
+      </div>
+    </section>
   </main>
-  <footer class="footer"><div class="wrap"><span>© <span id="year"></span> Denis Mauricio Salas González</span><span>Currículum profesional · Costa Rica</span></div></footer>
+
+  <footer class="footer">
+    <div class="wrap">
+      <span>© <span id="year"></span> Denis Mauricio Salas González</span>
+      <span>Currículum profesional · Costa Rica</span>
+    </div>
+  </footer>
+
   <script src="script.js"></script>
-      </div>
-      </div>
 
-   </section> class="section wrap extras">
-      <div><p class="eyebrow">Visor geográfico</p><h2></div>
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <title>Mapa Costa Rica - GeoServer</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/openlayers/9.2.4/ol.min.css">
+  <!-- OpenLayers: hoja de estilos y módulos -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@9.2.4/ol.css">
+
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: sans-serif; }
-    #map { width: 100%; height: 100%; background: #e2e8f0; }
-
-    .layer-switcher {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      background: #ffffff;
+    /* Estilos limitados al visor para no alterar el resto del currículum */
+    #visor-cartografico .cv-map-frame {
+      position: relative;
+      width: 100%;
+      height: 620px;
+      overflow: hidden;
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 12px 14px;
-      width: 260px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      z-index: 1000;
+      border-radius: 14px;
+      background: #e2e8f0;
     }
 
-    .layer-switcher h3 {
-      margin: 0 0 10px 0;
-      font-size: 14px;
+    #visor-cartografico #mapa-cv {
+      width: 100%;
+      height: 100%;
+    }
+
+    #visor-cartografico .cv-layer-panel {
+      position: absolute;
+      z-index: 10;
+      top: 14px;
+      right: 14px;
+      width: 270px;
+      max-height: calc(100% - 28px);
+      overflow-y: auto;
+      box-sizing: border-box;
+      padding: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      background: rgba(255,255,255,.96);
+      box-shadow: 0 5px 18px rgba(15,23,42,.18);
+      color: #263b50;
+    }
+
+    #visor-cartografico .cv-layer-panel h3 {
+      margin: 0 0 12px;
+      padding-bottom: 9px;
       border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 6px;
+      font-size: 14px;
     }
 
-    .layer-item { margin-bottom: 12px; }
-    .layer-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
-    .opacity-slider { width: 100%; }
-    #debug-log {
-      position: absolute; bottom: 10px; left: 10px; z-index: 2000;
-      background: #fee2e2; color: #991b1b; padding: 8px 12px;
-      border-radius: 6px; font-size: 12px; display: none; max-width: 90%;
+    #visor-cartografico .cv-layer-item {
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e8edf3;
+    }
+
+    #visor-cartografico .cv-layer-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    #visor-cartografico .cv-layer-heading label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    #visor-cartografico .cv-opacity-value {
+      color: #2563eb;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    #visor-cartografico .cv-opacity-slider {
+      display: block;
+      width: 100%;
+      margin: 0;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    #visor-cartografico #error-mapa-cv {
+      display: none;
+      position: absolute;
+      z-index: 20;
+      left: 12px;
+      bottom: 12px;
+      max-width: 75%;
+      padding: 9px 12px;
+      border-radius: 7px;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 12px;
+    }
+
+    #visor-cartografico .cv-map-note {
+      margin-top: 9px;
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    @media (max-width: 640px) {
+      #visor-cartografico .cv-map-frame {
+        height: 650px;
+      }
+
+      #visor-cartografico .cv-layer-panel {
+        top: auto;
+        right: 10px;
+        bottom: 10px;
+        width: min(250px, calc(100% - 20px));
+        max-height: 48%;
+      }
     }
   </style>
-</head>
-<body>
 
-  <div id="map"></div>
-  <div id="debug-log"></div>
+  <script type="module">
+    import Map from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/Map.js';
+    import View from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/View.js';
+    import TileLayer from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/layer/Tile.js';
+    import XYZ from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/source/XYZ.js';
+    import TileWMS from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/source/TileWMS.js';
+    import {fromLonLat} from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/proj.js';
+    import {defaults as defaultControls} from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/control/defaults.js';
+    import ScaleLine from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/control/ScaleLine.js';
 
-  <div class="layer-switcher">
-    <h3>Capas y Transparencia</h3>
-    <div id="layer-list"></div>
-  </div>
-
-  <script>
-    window.onerror = function(msg, url, line) {
-      const box = document.getElementById('debug-log');
-      box.style.display = 'block';
-      box.textContent = 'Error: ' + msg + ' (Línea ' + line + ')';
+    const showMapError = (message) => {
+      const box = document.getElementById('error-mapa-cv');
+      if (box) {
+        box.style.display = 'block';
+        box.textContent = message;
+      }
     };
-  </script>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/openlayers/9.2.4/dist/ol.min.js"></script>
-  <script>
-    if (typeof ol === 'undefined') {
-      throw new Error('No se pudo descargar OpenLayers desde cdnjs. Revisa tu conexión o bloqueadores de anuncios.');
+    try {
+      const googleBase = new TileLayer({
+        properties: {title: 'Google Maps (base)'},
+        visible: true,
+        opacity: 1,
+        source: new XYZ({
+          url: 'https://mt1.google.com/vt/lyrs=r&x={x}&y={y}&z={z}',
+          attributions: '© Google'
+        })
+      });
+
+      const googleTraffic = new TileLayer({
+        properties: {title: 'Google Tráfico'},
+        visible: false,
+        opacity: 0.7,
+        source: new XYZ({
+          url: 'https://mt1.google.com/vt?lyrs=h@159000000,traffic|seconds_into_week:-1&style=3&x={x}&y={y}&z={z}',
+          attributions: '© Google'
+        })
+      });
+
+      const geoserverUrl = 'https://geoserver.idesinde.com:8443/geoserver/ows';
+
+      const createWmsLayer = (layerName, title) => new TileLayer({
+        properties: {title},
+        visible: true,
+        opacity: 1,
+        source: new TileWMS({
+          url: geoserverUrl,
+          params: {
+            LAYERS: layerName,
+            FORMAT: 'image/png',
+            TRANSPARENT: true
+          },
+          serverType: 'geoserver'
+        })
+      });
+
+      const protectedAreas = createWmsLayer('salas:AreasPCRPB', 'Áreas protegidas');
+      const rivers = createWmsLayer('salas:rioscrpb', 'Ríos');
+      const towns = createWmsLayer('salas:PobladosCRPB', 'Poblados');
+
+      const layers = [
+        googleBase,
+        googleTraffic,
+        protectedAreas,
+        rivers,
+        towns
+      ];
+
+      const map = new Map({
+        target: 'mapa-cv',
+        layers,
+        view: new View({
+          center: fromLonLat([-84.09, 9.93]),
+          zoom: 8,
+          minZoom: 5,
+          maxZoom: 19
+        }),
+        controls: defaultControls().extend([
+          new ScaleLine({units: 'metric', bar: true, steps: 4, text: true})
+        ])
+      });
+
+      // Construye un control independiente para cada capa.
+      const layerList = document.getElementById('lista-capas-cv');
+
+      layers.slice().reverse().forEach((layer) => {
+        const item = document.createElement('div');
+        item.className = 'cv-layer-item';
+
+        const heading = document.createElement('div');
+        heading.className = 'cv-layer-heading';
+
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = layer.getVisible();
+        checkbox.addEventListener('change', () => {
+          layer.setVisible(checkbox.checked);
+        });
+
+        const name = document.createElement('span');
+        name.textContent = layer.get('title');
+        label.append(checkbox, name);
+
+        const value = document.createElement('span');
+        value.className = 'cv-opacity-value';
+        value.textContent = `${Math.round(layer.getOpacity() * 100)}%`;
+
+        heading.append(label, value);
+
+        const slider = document.createElement('input');
+        slider.type = 'range';
+        slider.className = 'cv-opacity-slider';
+        slider.min = '0';
+        slider.max = '100';
+        slider.step = '5';
+        slider.value = String(Math.round(layer.getOpacity() * 100));
+        slider.setAttribute('aria-label', `Opacidad de ${layer.get('title')}`);
+
+        slider.addEventListener('input', () => {
+          const opacity = Number(slider.value);
+          layer.setOpacity(opacity / 100);
+          value.textContent = `${opacity}%`;
+        });
+
+        item.append(heading, slider);
+        layerList.appendChild(item);
+      });
+
+      // OpenLayers necesita recalcular el tamaño tras el renderizado
+      // y cuando cambia el tamaño de la sección.
+      requestAnimationFrame(() => map.updateSize());
+
+      if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(() => map.updateSize());
+        observer.observe(document.querySelector('#visor-cartografico .cv-map-frame'));
+      } else {
+        window.addEventListener('resize', () => map.updateSize());
+      }
+
+    } catch (error) {
+      console.error('Error al iniciar el visor cartográfico:', error);
+      showMapError('No se pudo iniciar el visor. Revise la conexión y la consola del navegador.');
     }
-
-    const capaGoogleBase = new ol.layer.Tile({
-      title: 'Google Maps (Base)',
-      visible: true,
-      opacity: 1,
-      source: new ol.source.XYZ({
-        url: 'https://mt1.google.com/vt/lyrs=r&x={x}&y={y}&z={z}',
-        crossOrigin: 'anonymous',
-        attributions: 'Google'
-      })
-    });
-
-    const capaGoogleTrafico = new ol.layer.Tile({
-      title: 'Google Tráfico',
-      visible: true,
-      opacity: 0.7,
-      source: new ol.source.XYZ({
-        url: 'https://mt1.google.com/vt?lyrs=h@159000000,traffic|seconds_into_week:-1&style=3&x={x}&y={y}&z={z}',
-        crossOrigin: 'anonymous',
-        attributions: 'Google'
-      })
-    });
-
-    const geoserverUrl = 'https://geoserver.idesinde.com:8443/geoserver/ows';
-
-    const capaAreasProtegidas = new ol.layer.Tile({
-      title: 'Áreas Protegidas (AreasPCRPB)',
-      visible: true,
-      opacity: 1,
-      source: new ol.source.TileWMS({
-        url: geoserverUrl,
-        params: {
-          'LAYERS': 'salas:AreasPCRPB',
-          'FORMAT': 'image/png',
-          'TRANSPARENT': true
-        },
-        serverType: 'geoserver',
-        attributions: 'GeoServer IDESinde'
-      })
-    });
-
-    const capaRios = new ol.layer.Tile({
-      title: 'Ríos (rioscrpb)',
-      visible: true,
-      opacity: 1,
-      source: new ol.source.TileWMS({
-        url: geoserverUrl,
-        params: {
-          'LAYERS': 'salas:rioscrpb',
-          'FORMAT': 'image/png',
-          'TRANSPARENT': true
-        },
-        serverType: 'geoserver',
-        attributions: 'GeoServer IDESinde'
-      })
-    });
-
-    const capaPoblados = new ol.layer.Tile({
-      title: 'Poblados (PobladosCRPB)',
-      visible: true,
-      opacity: 1,
-      source: new ol.source.TileWMS({
-        url: geoserverUrl,
-        params: {
-          'LAYERS': 'salas:PobladosCRPB',
-          'FORMAT': 'image/png',
-          'TRANSPARENT': true
-        },
-        serverType: 'geoserver',
-        attributions: 'GeoServer IDESinde'
-      })
-    });
-
-    const map = new ol.Map({
-      target: 'map',
-      view: new ol.View({
-        center: ol.proj.fromLonLat([-84.09, 9.93]),
-        zoom: 8
-      }),
-      layers: [
-        capaGoogleBase,
-        capaGoogleTrafico,
-        capaAreasProtegidas,
-        capaRios,
-        capaPoblados
-      ],
-      controls: ol.control.defaults.defaults().extend([
-        new ol.control.ScaleLine({ units: 'metric', bar: true, steps: 4, text: true })
-      ])
-    });
-
-    const layerListContainer = document.getElementById('layer-list');
-    map.getLayers().getArray().slice().reverse().forEach((layer, index) => {
-      const item = document.createElement('div');
-      item.className = 'layer-item';
-
-      const header = document.createElement('div');
-      header.className = 'layer-header';
-
-      const label = document.createElement('label');
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.checked = layer.getVisible();
-      checkbox.onchange = () => layer.setVisible(checkbox.checked);
-
-      label.appendChild(checkbox);
-      label.appendChild(document.createTextNode(' ' + (layer.get('title') || 'Capa ' + (index + 1))));
-
-      const opacityLabel = document.createElement('span');
-      opacityLabel.textContent = Math.round(layer.getOpacity() * 100) + '%';
-
-      header.appendChild(label);
-      header.appendChild(opacityLabel);
-
-      const slider = document.createElement('input');
-      slider.type = 'range';
-      slider.className = 'opacity-slider';
-      slider.min = 0;
-      slider.max = 1;
-      slider.step = 0.05;
-      slider.value = layer.getOpacity();
-      slider.oninput = () => {
-        const val = parseFloat(slider.value);
-        layer.setOpacity(val);
-        opacityLabel.textContent = Math.round(val * 100) + '%';
-      };
-
-      item.appendChild(header);
-      item.appendChild(slider);
-      layerListContainer.appendChild(item);
-    });
   </script>
 </body>
 </html>
