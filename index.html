@@ -1,434 +1,592 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="es">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Currículum profesional de Denis Mauricio Salas González, geógrafo, docente e investigador especializado en SIG, cartografía y análisis territorial.">
-  <title>Denis Salas | Geógrafo e investigador</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="description" content="Currículum profesional de Denis Mauricio Salas González, geógrafo, docente e investigador especializado en SIG, cartografía y análisis territorial.">
+
+<title>Denis Salas | Geógrafo e investigador</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="styles.css">
+
+<!-- OPENLAYERS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@9.2.4/ol.css">
+
+<!-- ESTILOS DEL VISOR -->
+<style>
+
+.visor-container {
+  margin-top: 35px;
+}
+
+.visor-intro {
+  margin-bottom: 20px;
+}
+
+.visor-intro h3 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.visor-intro p {
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.visor-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 15px;
+  align-items: stretch;
+}
+
+.visor-panel {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.visor-panel h3 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 16px;
+  margin: 0 0 20px;
+}
+
+.panel-group {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 15px;
+  margin-top: 15px;
+}
+
+.panel-group h4 {
+  font-size: 13px;
+  margin: 0 0 12px;
+  color: #334155;
+}
+
+.layer-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.layer-control input {
+  accent-color: #0f766e;
+}
+
+.visor-layer {
+  margin-bottom: 18px;
+}
+
+.visor-layer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+
+.visor-layer-header label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.visor-layer input[type="range"] {
+  width: 100%;
+  cursor: pointer;
+  accent-color: #0f766e;
+}
+
+.visor-map-wrapper {
+  min-width: 0;
+  height: 620px;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+}
+
+#map {
+  width: 100%;
+  height: 100%;
+  background: #e2e8f0;
+}
+
+#visor-status {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.visor-footer {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+@media (max-width: 800px) {
+  .visor-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .visor-map-wrapper {
+    height: 500px;
+  }
+}
+
+</style>
+
 </head>
+
 <body>
-  <header class="site-header">
-    <a class="brand" href="#inicio">DS<span>.</span></a>
-    <button class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
-    <nav class="nav" aria-label="Navegación principal">
-      <a href="#trayectoria">Trayectoria</a><a href="#formacion">Formación</a>
-      <a href="#especialidades">Especialidades</a><a href="#publicaciones">Publicaciones</a>
-      <a class="nav-contact" href="mailto:denis.salas.gonzalez@una.cr">Contacto</a>
-    </nav>
-  </header>
 
-  <main id="inicio">
-    <section class="hero wrap">
-      <div class="hero-copy">
-        <p class="eyebrow">GEOGRAFÍA · INVESTIGACIÓN · GEOTECNOLOGÍAS</p>
-        <h1>Denis Mauricio<br><span>Salas González</span></h1>
-        <p class="lead">Geógrafo, docente e investigador con experiencia en Sistemas de Información Geográfica, cartografía digital, análisis espacial y estudios hidrogeomorfológicos.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#trayectoria">Conocer mi trayectoria <span>↗</span></a>
-          <a class="button secondary" href="mailto:denis.salas.gonzalez@una.cr">Contactarme</a>
-        </div>
-        <div class="quick-facts">
-          <div><strong>2017–actualidad</strong><small>IRET · Universidad Nacional</small></div>
-          <div><strong>Geografía</strong><small>UCR · Bachillerato y Licenciatura</small></div>
-        </div>
-      </div>
-      <div class="portrait-wrap">
-        <div class="portrait-accent"></div>
-        <img class="portrait" src="foto-denis-salas.jpg" alt="Fotografía de Denis Mauricio Salas González">
-        <div class="portrait-caption"><span class="status-dot"></span> Geógrafo · Costa Rica</div>
-      </div>
-    </section>
+<header class="site-header">
 
-    <section class="intro-band">
-      <div class="wrap intro-grid">
-        <p class="eyebrow">PERFIL PROFESIONAL</p>
-        <p>Mi trabajo integra el conocimiento geográfico y las herramientas geoespaciales para investigar el territorio, comprender procesos ambientales y apoyar la toma de decisiones. He participado en proyectos universitarios, consultorías y publicaciones científicas en Costa Rica y otros espacios académicos internacionales.</p>
-      </div>
-    </section>
+<a class="brand" href="#inicio">DS<span>.</span></a>
 
-    <section class="section wrap" id="trayectoria">
-      <div class="section-heading"><div><p class="eyebrow">EXPERIENCIA</p><h2>Una carrera construida<br>con investigación y territorio.</h2></div><p class="section-note">Hitos seleccionados de la trayectoria académica y profesional consignada en el currículum.</p></div>
-      <div class="timeline">
-        <article class="timeline-item"><div class="year">2017 — hoy</div><div class="timeline-content"><h3>Profesor e investigador · IRET</h3><p>Instituto Regional de Estudios en Sustancias Tóxicas, Universidad Nacional. Encargado de la Oficina de Sistemas de Información Geográfica.</p><span class="tag">Universidad Nacional</span></div></article>
-        <article class="timeline-item"><div class="year">2012 — 2017</div><div class="timeline-content"><h3>Consultor independiente</h3><p>Desarrollo de trabajos profesionales vinculados con geografía, cartografía y herramientas de información territorial.</p></div></article>
-        <article class="timeline-item"><div class="year">2000 — 2012</div><div class="timeline-content"><h3>Docencia y gestión de laboratorios SIG · UCR</h3><p>Profesional y encargado del Laboratorio de Cartografía Digital y Sistemas de Información Geográfica de la Escuela de Geografía. Docencia universitaria en geografía regional, cartografía digital, SIG y geoestadística.</p><span class="tag">Docencia universitaria</span><span class="tag">Cartografía digital</span></div></article>
-        <article class="timeline-item"><div class="year">1997 — 2000</div><div class="timeline-content"><h3>Investigación y proyectos geográficos</h3><p>Participación en estudios hidrogeomorfológicos, sedimentológicos, ambientales y de cartografía digital; entre ellos, trabajos en Caño Negro, Mata de Limón y distintos territorios costarricenses.</p></div></article>
-      </div>
-    </section>
+<button class="menu-toggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
 
-    <section class="section education-section" id="formacion">
-      <div class="wrap">
-        <div class="section-heading"><div><p class="eyebrow">FORMACIÓN ACADÉMICA</p><h2>Aprendizaje continuo.</h2></div><p class="section-note">Formación universitaria y estudios de especialización registrados en el documento.</p></div>
-        <div class="education-grid">
-          <article class="edu-card featured"><span class="edu-year">2020</span><h3>Máster en Administración Educativa</h3><p>Universidad Americana</p></article>
-          <article class="edu-card"><span class="edu-year">2000</span><h3>Licenciatura en Geografía</h3><p>Universidad de Costa Rica</p></article>
-          <article class="edu-card"><span class="edu-year">1996</span><h3>Bachillerato en Geografía</h3><p>Universidad de Costa Rica</p></article>
-          <article class="edu-card"><span class="edu-year">En curso</span><h3>Maestría en Teledetección y SIG</h3><p>Universidad Andina Simón Bolívar, Sucre, Bolivia · modalidad virtual</p></article>
-          <article class="edu-card"><span class="edu-year">Estudios de posgrado</span><h3>Maestría en Geografía</h3><p>Egresado · Universidad de Costa Rica</p></article>
-          <article class="edu-card"><span class="edu-year">Estudios de posgrado</span><h3>Maestría en SIG y Teledetección</h3><p>Primer año aprobado · programa conjunto UNA–UCR</p></article>
-        </div>
-      </div>
-    </section>
+<nav class="nav" aria-label="Navegación principal">
+<a href="#trayectoria">Trayectoria</a>
+<a href="#formacion">Formación</a>
+<a href="#especialidades">Especialidades</a>
+<a href="#publicaciones">Publicaciones</a>
+<a href="#visor-geografico">Visor geográfico</a>
+<a class="nav-contact" href="mailto:denis.salas.gonzalez@una.cr">Contacto</a>
+</nav>
 
-    <section class="section wrap" id="especialidades">
-      <div class="section-heading"><div><p class="eyebrow">CONOCIMIENTOS Y ACTUALIZACIÓN</p><h2>Herramientas para<br>leer el territorio.</h2></div><p class="section-note">Tecnologías, cursos y ámbitos de trabajo destacados a partir de la experiencia documentada.</p></div>
-      <div class="skills-layout">
-        <div class="skills-panel"><h3>Herramientas y tecnologías</h3><div class="skill-list">
-          <span>ArcGIS Pro / ArcGIS Desktop</span><span>Teledetección e imágenes satelitales</span><span>ENVI · ERDAS Imagine</span><span>IDRISI</span><span>MapInfo</span><span>Surfer</span><span>VarioWin</span><span>GPS</span><span>Microsoft Office</span>
-        </div></div>
-        <div class="courses-panel"><h3>Cursos y actualización seleccionada</h3>
-          <ul class="course-list">
-            <li><b>2022</b><span>Análisis espacial con ArcGIS Pro · Geotecnologías</span></li>
-            <li><b>2020</b><span>Cartography · Esri</span></li>
-            <li><b>2020</b><span>Buenas prácticas en investigación biomédica · CONIS</span></li>
-            <li><b>2010</b><span>Análisis espacial con SIG: modelado cartográfico y evaluación multicriterio</span></li>
-            <li><b>2009</b><span>Análisis integrado de cuencas hidrográficas · Universidad Autónoma del Estado de México / UCR</span></li>
-            <li><b>2001</b><span>Curso Internacional de Sistemas de Información Geográfica y Teledetección</span></li>
-            <li><b>1998</b><span>Tratamiento de imágenes RADARSAT y extracción de información</span></li>
-          </ul>
-          <p class="fine-print">También constan cursos de auditoría interna, certificación de personas y sistemas de gestión de calidad impartidos por la OTVE–UNA, entre otros.</p>
-        </div>
-      </div>
-      <div class="interest-strip"><p class="eyebrow">ÁREAS DE INTERÉS PROFESIONAL</p><div class="interest-chips"><span>Análisis espacial</span><span>Teledetección</span><span>Hidrogeomorfología</span><span>Cartografía temática</span><span>Gestión territorial</span><span>Geografía ambiental</span><span>Salud ecosistémica</span><span>Riesgos ambientales</span></div><p class="fine-print">Estas áreas se sintetizan a partir de los proyectos, cursos y publicaciones incluidos en el currículum; no son una lista de intereses personales declarados.</p></div>
-    </section>
+</header>
 
-    <section class="section publications-section" id="publicaciones">
-      <div class="wrap">
-        <div class="section-heading"><div><p class="eyebrow">PRODUCCIÓN ACADÉMICA</p><h2>Investigación que<br>se comparte.</h2></div><p class="section-note">Una selección de publicaciones y aportes científicos registrados en el currículum.</p></div>
-        <div class="publication-list">
-          <article><span class="pub-year">2025</span><div><h3>Pesticide contamination and antimicrobial resistance: Two threats to the Neotropical Otter (Lontra longicaudis) in the Peñas Blancas River Basin, Costa Rica.</h3><p>Environmental Toxicology and Pharmacology.</p><a href="https://doi.org/10.1016/j.etap.2025.104743" target="_blank" rel="noopener">Consultar publicación ↗</a></div></article>
-          <article><span class="pub-year">2024</span><div><h3>A multidisciplinary approach to analyze the antimicrobial resistance in natural ecosystems.</h3><p>Environmental Research.</p><a href="https://doi.org/10.1016/j.envres.2024.118549" target="_blank" rel="noopener">Consultar publicación ↗</a></div></article>
-          <article><span class="pub-year">2023</span><div><h3>A case study on pharmaceutical residues and antimicrobial resistance genes in Costa Rican rivers: A possible route of contamination for feline and other species.</h3><p>Environmental Research.</p><a href="https://doi.org/10.1016/j.envres.2023.117665" target="_blank" rel="noopener">Consultar publicación ↗</a></div></article>
-          <article><span class="pub-year">2020</span><div><h3>Cambios en la superficie sembrada de palma aceitera en el cantón de Osa, Puntarenas. Período 2014–2018.</h3><p>Revista Geográfica de América Central, 65(2), 93–119.</p><a href="https://doi.org/10.15359/rgac.65-2.4" target="_blank" rel="noopener">Consultar publicación ↗</a></div></article>
-          <article><span class="pub-year">2011</span><div><h3>Estudio hidrogeomorfológico y análisis sedimentológico de la sección alta de la cuenca del río Aranjuez.</h3><p>Revista Geográfica de América Central · Número especial EGAL.</p></div></article>
-          <article><span class="pub-year">2001</span><div><h3>Degradación del Sistema Lagunar Caño Negro (norte costarricense) por sedimentación.</h3><p>Revista Ciencias Ambientales, n.º 21.</p></div></article>
-        </div>
-      </div>
-    </section>
+<main id="inicio">
 
-    <section class="section wrap extras">
-      <div><p class="eyebrow">PARTICIPACIÓN ACADÉMICA</p><h2>Colaboración y comunidad.</h2></div>
-      <div><p>Integrante de comisiones organizadoras de encuentros y congresos académicos, entre ellos el XIII Encuentro de Geógrafos de América Latina (2011), el II Congreso Regional de Ciencias de la Tierra y el Mar (2024–2025) y el III Congreso Regional (2026–2027).</p><p>El currículum también registra participación en el Congreso Mundial de Geociencias en Perugia, Italia (2007), así como ponencias y pósteres en encuentros internacionales.</p></div>
-    </section>
+<!-- PRESENTACIÓN -->
 
+<section class="hero wrap">
 
-    <!-- VISOR CARTOGRÁFICO: sección integrada al currículum -->
-    <section class="section wrap" id="visor-cartografico">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">GEOTECNOLOGÍAS APLICADAS</p>
-          <h2>Visor cartográfico<br>de Costa Rica.</h2>
-        </div>
-        <p class="section-note">
-          Exploración de información geográfica mediante capas base y
-          servicios WMS. Active las capas y ajuste individualmente su opacidad.
-        </p>
-      </div>
+<div class="hero-copy">
 
-      <div class="cv-map-frame">
-        <div id="mapa-cv" aria-label="Mapa interactivo de Costa Rica"></div>
-        <aside class="cv-layer-panel" aria-label="Control de capas">
-          <h3>Capas y transparencia</h3>
-          <div id="lista-capas-cv"></div>
-        </aside>
-        <div id="error-mapa-cv" role="alert"></div>
-      </div>
-      <p class="cv-map-note">
-        Servicios cartográficos: Google y GeoServer IDESinde. La disponibilidad
-        de las capas depende de los servidores externos.
-      </p>
-    </section>
+<p class="eyebrow">GEOGRAFÍA · INVESTIGACIÓN · GEOTECNOLOGÍAS</p>
 
-    <section class="contact-section" id="contacto">
-      <div class="wrap contact-inner">
-        <p class="eyebrow">CONTACTO PROFESIONAL</p>
-        <h2>Conversemos sobre<br>geografía y proyectos.</h2>
-        <a class="button light" href="mailto:denis.salas.gonzalez@una.cr">denis.salas.gonzalez@una.cr ↗</a>
-      </div>
-    </section>
-  </main>
+<h1>Denis Mauricio<br><span>Salas González</span></h1>
 
-  <footer class="footer">
-    <div class="wrap">
-      <span>© <span id="year"></span> Denis Mauricio Salas González</span>
-      <span>Currículum profesional · Costa Rica</span>
-    </div>
-  </footer>
+<p class="lead">
+Geógrafo, docente e investigador con experiencia en Sistemas de Información Geográfica, cartografía digital, análisis espacial y estudios hidrogeomorfológicos.
+</p>
 
-  <script src="script.js"></script>
+<div class="hero-actions">
+<a class="button primary" href="#trayectoria">Conocer mi trayectoria</a>
+<a class="button secondary" href="mailto:denis.salas.gonzalez@una.cr">Contactarme</a>
+</div>
 
-  <!-- OpenLayers: hoja de estilos y módulos -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@9.2.4/ol.css">
+<div class="quick-facts">
+<div>
+<strong>2017–actualidad</strong>
+<small>IRET · Universidad Nacional</small>
+</div>
 
-  <style>
-    /* Estilos limitados al visor para no alterar el resto del currículum */
-    #visor-cartografico .cv-map-frame {
-      position: relative;
-      width: 100%;
-      height: 620px;
-      overflow: hidden;
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      background: #e2e8f0;
-    }
+<div>
+<strong>Geografía</strong>
+<small>UCR · Bachillerato y Licenciatura</small>
+</div>
+</div>
 
-    #visor-cartografico #mapa-cv {
-      width: 100%;
-      height: 100%;
-    }
+</div>
 
-    #visor-cartografico .cv-layer-panel {
-      position: absolute;
-      z-index: 10;
-      top: 14px;
-      right: 14px;
-      width: 270px;
-      max-height: calc(100% - 28px);
-      overflow-y: auto;
-      box-sizing: border-box;
-      padding: 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 11px;
-      background: rgba(255,255,255,.96);
-      box-shadow: 0 5px 18px rgba(15,23,42,.18);
-      color: #263b50;
-    }
+<div class="portrait-wrap">
+<div class="portrait-accent"></div>
 
-    #visor-cartografico .cv-layer-panel h3 {
-      margin: 0 0 12px;
-      padding-bottom: 9px;
-      border-bottom: 1px solid #e2e8f0;
-      font-size: 14px;
-    }
+<img class="portrait" src="foto-denis-salas.jpg" alt="Fotografía de Denis Mauricio Salas González">
 
-    #visor-cartografico .cv-layer-item {
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #e8edf3;
-    }
+<div class="portrait-caption">
+<span class="status-dot"></span>
+Geógrafo · Costa Rica
+</div>
+</div>
 
-    #visor-cartografico .cv-layer-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
-      font-size: 12px;
-    }
+</section>
 
-    #visor-cartografico .cv-layer-heading label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
+<!-- PERFIL -->
 
-    #visor-cartografico .cv-opacity-value {
-      color: #2563eb;
-      font-weight: 700;
-      white-space: nowrap;
-    }
+<section class="intro-band">
+<div class="wrap intro-grid">
 
-    #visor-cartografico .cv-opacity-slider {
-      display: block;
-      width: 100%;
-      margin: 0;
-      accent-color: #2563eb;
-      cursor: pointer;
-    }
+<p class="eyebrow">PERFIL PROFESIONAL</p>
 
-    #visor-cartografico #error-mapa-cv {
-      display: none;
-      position: absolute;
-      z-index: 20;
-      left: 12px;
-      bottom: 12px;
-      max-width: 75%;
-      padding: 9px 12px;
-      border-radius: 7px;
-      background: #fee2e2;
-      color: #991b1b;
-      font-size: 12px;
-    }
+<p>
+Mi trabajo integra el conocimiento geográfico y las herramientas geoespaciales para investigar el territorio, comprender procesos ambientales y apoyar la toma de decisiones. He participado en proyectos universitarios, consultorías y publicaciones científicas en Costa Rica y otros espacios académicos internacionales.
+</p>
 
-    #visor-cartografico .cv-map-note {
-      margin-top: 9px;
-      color: #64748b;
-      font-size: 12px;
-    }
+</div>
+</section>
 
-    @media (max-width: 640px) {
-      #visor-cartografico .cv-map-frame {
-        height: 650px;
-      }
+<!-- TRAYECTORIA -->
 
-      #visor-cartografico .cv-layer-panel {
-        top: auto;
-        right: 10px;
-        bottom: 10px;
-        width: min(250px, calc(100% - 20px));
-        max-height: 48%;
-      }
-    }
-  </style>
+<section class="section wrap" id="trayectoria">
 
-  <script type="module">
-    import Map from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/Map.js';
-    import View from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/View.js';
-    import TileLayer from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/layer/Tile.js';
-    import XYZ from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/source/XYZ.js';
-    import TileWMS from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/source/TileWMS.js';
-    import {fromLonLat} from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/proj.js';
-    import {defaults as defaultControls} from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/control/defaults.js';
-    import ScaleLine from 'https://cdn.jsdelivr.net/npm/ol@9.2.4/control/ScaleLine.js';
+<div class="section-heading">
+<div>
+<p class="eyebrow">EXPERIENCIA</p>
+<h2>Una carrera construida<br>con investigación y territorio.</h2>
+</div>
 
-    const showMapError = (message) => {
-      const box = document.getElementById('error-mapa-cv');
-      if (box) {
-        box.style.display = 'block';
-        box.textContent = message;
-      }
-    };
+<p class="section-note">
+Hitos seleccionados de la trayectoria académica y profesional.
+</p>
+</div>
 
-    try {
-      const googleBase = new TileLayer({
-        properties: {title: 'Google Maps (base)'},
-        visible: true,
-        opacity: 1,
-        source: new XYZ({
-          url: 'https://mt1.google.com/vt/lyrs=r&x={x}&y={y}&z={z}',
-          attributions: '© Google'
-        })
-      });
+<div class="timeline">
 
-      const googleTraffic = new TileLayer({
-        properties: {title: 'Google Tráfico'},
-        visible: false,
-        opacity: 0.7,
-        source: new XYZ({
-          url: 'https://mt1.google.com/vt?lyrs=h@159000000,traffic|seconds_into_week:-1&style=3&x={x}&y={y}&z={z}',
-          attributions: '© Google'
-        })
-      });
+<article class="timeline-item">
+<div class="year">2017 — hoy</div>
+<div class="timeline-content">
+<h3>Profesor e investigador · IRET</h3>
+<p>Instituto Regional de Estudios en Sustancias Tóxicas, Universidad Nacional. Encargado de la Oficina de Sistemas de Información Geográfica.</p>
+<span class="tag">Universidad Nacional</span>
+</div>
+</article>
 
-      const geoserverUrl = 'https://geoserver.idesinde.com:8443/geoserver/ows';
+<article class="timeline-item">
+<div class="year">2012 — 2017</div>
+<div class="timeline-content">
+<h3>Consultor independiente</h3>
+<p>Desarrollo de trabajos profesionales vinculados con geografía, cartografía y herramientas de información territorial.</p>
+</div>
+</article>
 
-      const createWmsLayer = (layerName, title) => new TileLayer({
-        properties: {title},
-        visible: true,
-        opacity: 1,
-        source: new TileWMS({
-          url: geoserverUrl,
-          params: {
-            LAYERS: layerName,
-            FORMAT: 'image/png',
-            TRANSPARENT: true
-          },
-          serverType: 'geoserver'
-        })
-      });
+<article class="timeline-item">
+<div class="year">2000 — 2012</div>
+<div class="timeline-content">
+<h3>Docencia y gestión de laboratorios SIG · UCR</h3>
+<p>Profesional y encargado del Laboratorio de Cartografía Digital y Sistemas de Información Geográfica de la Escuela de Geografía. Docencia universitaria en geografía regional, cartografía digital, SIG y geoestadística.</p>
+<span class="tag">Docencia universitaria</span>
+<span class="tag">Cartografía digital</span>
+</div>
+</article>
 
-      const protectedAreas = createWmsLayer('salas:AreasPCRPB', 'Áreas protegidas');
-      const rivers = createWmsLayer('salas:rioscrpb', 'Ríos');
-      const towns = createWmsLayer('salas:PobladosCRPB', 'Poblados');
+<article class="timeline-item">
+<div class="year">1997 — 2000</div>
+<div class="timeline-content">
+<h3>Investigación y proyectos geográficos</h3>
+<p>Participación en estudios hidrogeomorfológicos, sedimentológicos, ambientales y de cartografía digital.</p>
+</div>
+</article>
 
-      const layers = [
-        googleBase,
-        googleTraffic,
-        protectedAreas,
-        rivers,
-        towns
-      ];
+</div>
+</section>
 
-      const map = new Map({
-        target: 'mapa-cv',
-        layers,
-        view: new View({
-          center: fromLonLat([-84.09, 9.93]),
-          zoom: 8,
-          minZoom: 5,
-          maxZoom: 19
-        }),
-        controls: defaultControls().extend([
-          new ScaleLine({units: 'metric', bar: true, steps: 4, text: true})
-        ])
-      });
+<!-- FORMACIÓN -->
 
-      // Construye un control independiente para cada capa.
-      const layerList = document.getElementById('lista-capas-cv');
+<section class="section education-section" id="formacion">
+<div class="wrap">
 
-      layers.slice().reverse().forEach((layer) => {
-        const item = document.createElement('div');
-        item.className = 'cv-layer-item';
+<div class="section-heading">
+<div>
+<p class="eyebrow">FORMACIÓN ACADÉMICA</p>
+<h2>Aprendizaje continuo.</h2>
+</div>
+</div>
 
-        const heading = document.createElement('div');
-        heading.className = 'cv-layer-heading';
+<div class="education-grid">
 
-        const label = document.createElement('label');
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.checked = layer.getVisible();
-        checkbox.addEventListener('change', () => {
-          layer.setVisible(checkbox.checked);
-        });
+<article class="edu-card featured">
+<span class="edu-year">2020</span>
+<h3>Máster en Administración Educativa</h3>
+<p>Universidad Americana</p>
+</article>
 
-        const name = document.createElement('span');
-        name.textContent = layer.get('title');
-        label.append(checkbox, name);
+<article class="edu-card">
+<span class="edu-year">2000</span>
+<h3>Licenciatura en Geografía</h3>
+<p>Universidad de Costa Rica</p>
+</article>
 
-        const value = document.createElement('span');
-        value.className = 'cv-opacity-value';
-        value.textContent = `${Math.round(layer.getOpacity() * 100)}%`;
+<article class="edu-card">
+<span class="edu-year">1996</span>
+<h3>Bachillerato en Geografía</h3>
+<p>Universidad de Costa Rica</p>
+</article>
 
-        heading.append(label, value);
+<article class="edu-card">
+<span class="edu-year">En curso</span>
+<h3>Maestría en Teledetección y SIG</h3>
+<p>Universidad Andina Simón Bolívar, Sucre, Bolivia.</p>
+</article>
 
-        const slider = document.createElement('input');
-        slider.type = 'range';
-        slider.className = 'cv-opacity-slider';
-        slider.min = '0';
-        slider.max = '100';
-        slider.step = '5';
-        slider.value = String(Math.round(layer.getOpacity() * 100));
-        slider.setAttribute('aria-label', `Opacidad de ${layer.get('title')}`);
+<article class="edu-card">
+<span class="edu-year">Posgrado</span>
+<h3>Maestría en Geografía</h3>
+<p>Egresado · Universidad de Costa Rica</p>
+</article>
 
-        slider.addEventListener('input', () => {
-          const opacity = Number(slider.value);
-          layer.setOpacity(opacity / 100);
-          value.textContent = `${opacity}%`;
-        });
+<article class="edu-card">
+<span class="edu-year">Posgrado</span>
+<h3>Maestría en SIG y Teledetección</h3>
+<p>Primer año aprobado · UNA–UCR</p>
+</article>
 
-        item.append(heading, slider);
-        layerList.appendChild(item);
-      });
+</div>
+</div>
+</section>
 
-      // OpenLayers necesita recalcular el tamaño tras el renderizado
-      // y cuando cambia el tamaño de la sección.
-      requestAnimationFrame(() => map.updateSize());
+<!-- ESPECIALIDADES -->
 
-      if ('ResizeObserver' in window) {
-        const observer = new ResizeObserver(() => map.updateSize());
-        observer.observe(document.querySelector('#visor-cartografico .cv-map-frame'));
-      } else {
-        window.addEventListener('resize', () => map.updateSize());
-      }
+<section class="section wrap" id="especialidades">
 
-    } catch (error) {
-      console.error('Error al iniciar el visor cartográfico:', error);
-      showMapError('No se pudo iniciar el visor. Revise la conexión y la consola del navegador.');
-    }
-  </script>
+<div class="section-heading">
+<div>
+<p class="eyebrow">CONOCIMIENTOS Y ACTUALIZACIÓN</p>
+<h2>Herramientas para<br>leer el territorio.</h2>
+</div>
+</div>
+
+<div class="skills-layout">
+
+<div class="skills-panel">
+<h3>Herramientas y tecnologías</h3>
+<div class="skill-list">
+<span>ArcGIS Pro / ArcGIS Desktop</span>
+<span>Teledetección e imágenes satelitales</span>
+<span>ENVI · ERDAS Imagine</span>
+<span>IDRISI</span>
+<span>MapInfo</span>
+<span>Surfer</span>
+<span>VarioWin</span>
+<span>GPS</span>
+<span>Microsoft Office</span>
+</div>
+</div>
+
+<div class="courses-panel">
+<h3>Cursos y actualización seleccionada</h3>
+<ul class="course-list">
+<li><b>2022</b><span>Análisis espacial con ArcGIS Pro</span></li>
+<li><b>2020</b><span>Cartography · Esri</span></li>
+<li><b>2020</b><span>Buenas prácticas en investigación biomédica · CONIS</span></li>
+<li><b>2010</b><span>Análisis espacial con SIG</span></li>
+<li><b>2009</b><span>Análisis integrado de cuencas hidrográficas</span></li>
+<li><b>2001</b><span>Curso Internacional de SIG y Teledetección</span></li>
+<li><b>1998</b><span>Tratamiento de imágenes RADARSAT</span></li>
+</ul>
+</div>
+
+</div>
+
+</section>
+
+<!-- PUBLICACIONES -->
+
+<section class="section publications-section" id="publicaciones">
+<div class="wrap">
+
+<div class="section-heading">
+<div>
+<p class="eyebrow">PRODUCCIÓN ACADÉMICA</p>
+<h2>Investigación que<br>se comparte.</h2>
+</div>
+</div>
+
+<div class="publication-list">
+
+<article>
+<span class="pub-year">2025</span>
+<div>
+<h3>Pesticide contamination and antimicrobial resistance: Two threats to the Neotropical Otter (Lontra longicaudis) in the Peñas Blancas River Basin, Costa Rica.</h3>
+<p>Environmental Toxicology and Pharmacology.</p>
+<a href="https://doi.org/10.1016/j.etap.2025.104743" target="_blank" rel="noopener">Consultar publicación →</a>
+</div>
+</article>
+
+<article>
+<span class="pub-year">2024</span>
+<div>
+<h3>A multidisciplinary approach to analyze the antimicrobial resistance in natural ecosystems.</h3>
+<p>Environmental Research.</p>
+<a href="https://doi.org/10.1016/j.envres.2024.118549" target="_blank" rel="noopener">Consultar publicación →</a>
+</div>
+</article>
+
+<article>
+<span class="pub-year">2023</span>
+<div>
+<h3>A case study on pharmaceutical residues and antimicrobial resistance genes in Costa Rican rivers.</h3>
+<p>Environmental Research.</p>
+<a href="https://doi.org/10.1016/j.envres.2023.117665" target="_blank" rel="noopener">Consultar publicación →</a>
+</div>
+</article>
+
+<article>
+<span class="pub-year">2020</span>
+<div>
+<h3>Cambios en la superficie sembrada de palma aceitera en el cantón de Osa, Puntarenas. Período 2014–2018.</h3>
+<p>Revista Geográfica de América Central.</p>
+<a href="https://doi.org/10.15359/rgac.65-2.4" target="_blank" rel="noopener">Consultar publicación →</a>
+</div>
+</article>
+
+<article>
+<span class="pub-year">2011</span>
+<div>
+<h3>Estudio hidrogeomorfológico y análisis sedimentológico de la sección alta de la cuenca del río Aranjuez.</h3>
+<p>Revista Geográfica de América Central.</p>
+</div>
+</article>
+
+<article>
+<span class="pub-year">2001</span>
+<div>
+<h3>Degradación del Sistema Lagunar Caño Negro por sedimentación.</h3>
+<p>Revista Ciencias Ambientales.</p>
+</div>
+</article>
+
+</div>
+</div>
+</section>
+
+<!-- PARTICIPACIÓN ACADÉMICA -->
+
+<section class="section wrap extras">
+<div>
+<p class="eyebrow">PARTICIPACIÓN ACADÉMICA</p>
+<h2>Colaboración y comunidad.</h2>
+</div>
+
+<div>
+<p>Integrante de comisiones organizadoras de encuentros y congresos académicos, entre ellos el XIII Encuentro de Geógrafos de América Latina (2011), el II Congreso Regional de Ciencias de la Tierra y el Mar (2024–2025) y el III Congreso Regional (2026–2027).</p>
+<p>Participación en el Congreso Mundial de Geociencias en Perugia, Italia (2007), así como ponencias y pósteres en encuentros internacionales.</p>
+</div>
+</section>
+
+<!-- =====================================
+     VISOR GEOGRÁFICO
+===================================== -->
+
+<section class="section wrap" id="visor-geografico">
+
+<div class="section-heading">
+<div>
+<p class="eyebrow">GEOTECNOLOGÍAS Y CARTOGRAFÍA</p>
+<h2>Visor geográfico<br>de Costa Rica.</h2>
+</div>
+
+<p class="section-note">
+Exploración cartográfica mediante servicios geográficos WMS de GeoServer.
+</p>
+</div>
+
+<div class="visor-container">
+
+<div class="visor-intro">
+<h3>Explorador de información territorial</h3>
+<p>
+Activa y desactiva las capas geográficas y ajusta su transparencia.
+</p>
+</div>
+
+<div class="visor-layout">
+
+<aside class="visor-panel">
+
+<h3>Contenido cartográfico</h3>
+
+<div class="panel-group">
+
+<h4>Mapa base</h4>
+
+<label class="layer-control">
+<input type="radio" name="basemap" value="osm" checked>
+OpenStreetMap
+</label>
+
+<label class="layer-control">
+<input type="radio" name="basemap" value="satellite">
+Imagen satelital
+</label>
+
+</div>
+
+<div class="panel-group">
+<h4>Capas temáticas</h4>
+<div id="layer-list"></div>
+</div>
+
+<div class="panel-group">
+<h4>Estado del visor</h4>
+<div id="visor-status">Inicializando...</div>
+</div>
+
+</aside>
+
+<div class="visor-map-wrapper">
+<div id="map"></div>
+</div>
+
+</div>
+
+<p class="visor-footer">
+Cartografía digital · OpenLayers · GeoServer
+</p>
+
+</div>
+
+</section>
+
+<!-- CONTACTO -->
+
+<section class="contact-section" id="contacto">
+
+<div class="wrap contact-inner">
+
+<p class="eyebrow">CONTACTO PROFESIONAL</p>
+
+<h2>Conversemos sobre<br>geografía y proyectos.</h2>
+
+<a class="button light" href="mailto:denis.salas.gonzalez@una.cr">
+denis.salas.gonzalez@una.cr
+</a>
+
+</div>
+
+</section>
+
+</main>
+
+<!-- PIE DE PÁGINA -->
+
+<footer class="footer">
+<div class="wrap">
+<span>© <span id="year"></span> Denis Mauricio Salas González</span>
+<span>Currículum profesional · Costa Rica</span>
+</div>
+</footer>
+
+<!-- LIBRERÍAS Y SCRIPTS -->
+
+<script src="https://cdn.jsdelivr.net/npm/ol@9.2.4/dist/ol.js"></script>
+
+<script src="script.js"></script>
+
+<script src="visor.js"></script>
+
+<script>
+document.getElementById('year').textContent =
+new Date().getFullYear();
+</script>
+
 </body>
 </html>
-
-
-  
-
-
-
-
-
-
