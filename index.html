@@ -610,3 +610,479 @@ document.getElementById("year").textContent = new Date().getFullYear();
   </script>
 </body>
 </html>
+
+
+<!-- =====================================================
+     SECCIÓN DE GESTIÓN DE DESCARGAS GEOSERVER
+===================================================== -->
+
+<section class="section wrap" id="descargas-geoserver">
+
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">RECURSOS GEOGRÁFICOS</p>
+      <h2>Gestión de descargas<br>de estudiantes.</h2>
+    </div>
+
+    <p class="section-note">
+      Consulta las capas vectoriales publicadas por los estudiantes
+      en GeoServer y descárgalas individualmente en formato KML.
+    </p>
+  </div>
+
+  <div class="downloads-container">
+
+    <div class="downloads-toolbar">
+
+      <input
+        type="search"
+        id="student-search"
+        placeholder="Buscar estudiante o nombre de capa..."
+        aria-label="Buscar estudiante o capa">
+
+      <button type="button" id="refresh-downloads">
+        Actualizar catálogo
+      </button>
+
+    </div>
+
+    <div id="downloads-status" role="status">
+      Consultando el catálogo de GeoServer...
+    </div>
+
+    <div id="student-downloads-list"></div>
+
+    <p class="download-note">
+      Las capas se agrupan utilizando el texto anterior al primer
+      guion bajo (_) o guion medio (-) del nombre publicado en GeoServer.
+      Ejemplo: SALAS_rios, SALAS_carreteras o SALAS_uso_suelo.
+    </p>
+
+  </div>
+</section>
+
+
+<!-- =====================================================
+     ESTILOS DE LA SECCIÓN
+===================================================== -->
+
+<style>
+
+.downloads-container {
+  margin-top: 30px;
+}
+
+.downloads-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.downloads-toolbar input {
+  flex: 1;
+  min-width: 230px;
+  padding: 13px 16px;
+  border: 1px solid #d4dce5;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.downloads-toolbar button {
+  padding: 13px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #173c5b;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.downloads-toolbar button:hover {
+  background: #28658c;
+}
+
+#downloads-status {
+  padding: 14px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  background: #f0f4f7;
+  color: #34495e;
+  font-size: 14px;
+}
+
+.student-download-card {
+  background: #ffffff;
+  border: 1px solid #dce3e9;
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+}
+
+.student-download-card h3 {
+  color: #173c5b;
+  font-size: 20px;
+  margin: 0 0 8px;
+  text-transform: uppercase;
+}
+
+.student-layer-count {
+  font-size: 13px;
+  color: #718096;
+  margin-bottom: 15px;
+}
+
+.student-layer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid #edf0f2;
+}
+
+.student-layer-name {
+  font-size: 14px;
+  color: #34495e;
+  overflow-wrap: anywhere;
+}
+
+.download-kml-button {
+  display: inline-block;
+  padding: 9px 15px;
+  background: #21865a;
+  color: white !important;
+  text-decoration: none !important;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.download-kml-button:hover {
+  background: #176c46;
+}
+
+.download-note {
+  margin-top: 25px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #718096;
+}
+
+.download-empty {
+  padding: 25px;
+  text-align: center;
+  color: #718096;
+  background: #f7f9fb;
+  border-radius: 8px;
+}
+
+@media (max-width: 600px) {
+  .downloads-toolbar {
+    flex-direction: column;
+  }
+
+  .downloads-toolbar button {
+    width: 100%;
+  }
+
+  .student-layer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+</style>
+
+
+<!-- =====================================================
+     CONEXIÓN WFS Y GESTIÓN AUTOMÁTICA DE DESCARGAS
+===================================================== -->
+
+<script>
+
+(() => {
+
+  // DIRECCIÓN DEL SERVIDOR GEOSERVER
+  const GEOSERVER_URL =
+    "https://geoserver.idesinde.com:8443/geoserver/ows";
+
+  const WFS_VERSION = "1.1.0";
+
+  const statusElement =
+    document.getElementById("downloads-status");
+
+  const listElement =
+    document.getElementById("student-downloads-list");
+
+  const searchElement =
+    document.getElementById("student-search");
+
+  const refreshButton =
+    document.getElementById("refresh-downloads");
+
+  let studentLayers = {};
+
+  // ESCAPAR TEXTO HTML
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  // OBTENER EL APELLIDO DEL NOMBRE DE LA CAPA
+  function getStudentSurname(layerName) {
+
+    const cleanName = layerName.split(":").pop();
+
+    const separator = cleanName.search(/[_-]/);
+
+    if (separator === -1) {
+      return "SIN APELLIDO IDENTIFICADO";
+    }
+
+    return cleanName.substring(0, separator).trim().toUpperCase()
+      || "SIN APELLIDO IDENTIFICADO";
+  }
+
+  // CREAR URL DE DESCARGA KML
+  function createKMLUrl(layerName) {
+
+    const params = new URLSearchParams({
+      service: "WFS",
+      version: WFS_VERSION,
+      request: "GetFeature",
+      typeName: layerName,
+      outputFormat: "KML"
+    });
+
+    return GEOSERVER_URL + "?" + params.toString();
+  }
+
+  // CONSULTAR CAPAS PUBLICADAS EN GEOSERVER
+  async function loadGeoServerLayers() {
+
+    statusElement.textContent =
+      "Conectando con GeoServer y consultando las capas...";
+
+    listElement.innerHTML = "";
+
+    refreshButton.disabled = true;
+
+    try {
+
+      const params = new URLSearchParams({
+        service: "WFS",
+        version: WFS_VERSION,
+        request: "GetCapabilities"
+      });
+
+      const response = await fetch(
+        GEOSERVER_URL + "?" + params.toString()
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          "GeoServer respondió con el código HTTP " + response.status
+        );
+      }
+
+      const xmlText = await response.text();
+
+      const xml = new DOMParser().parseFromString(
+        xmlText,
+        "application/xml"
+      );
+
+      if (xml.getElementsByTagName("parsererror").length) {
+        throw new Error("No se pudo interpretar la respuesta XML.");
+      }
+
+      const exception = xml.getElementsByTagNameNS(
+        "*", "ExceptionText"
+      )[0];
+
+      if (exception) {
+        throw new Error(exception.textContent);
+      }
+
+      const featureTypes = Array.from(
+        xml.getElementsByTagNameNS("*", "FeatureType")
+      );
+
+      studentLayers = {};
+
+      featureTypes.forEach(feature => {
+
+        const nameElement =
+          feature.getElementsByTagNameNS("*", "Name")[0];
+
+        if (!nameElement) return;
+
+        const layerName = nameElement.textContent.trim();
+
+        if (!layerName) return;
+
+        const surname = getStudentSurname(layerName);
+
+        if (!studentLayers[surname]) {
+          studentLayers[surname] = [];
+        }
+
+        studentLayers[surname].push(layerName);
+
+      });
+
+      const totalLayers = Object.values(studentLayers)
+        .reduce((total, layers) => total + layers.length, 0);
+
+      const totalStudents = Object.keys(studentLayers).length;
+
+      if (totalLayers === 0) {
+
+        statusElement.textContent =
+          "GeoServer respondió correctamente, pero no se encontraron capas vectoriales.";
+
+        listElement.innerHTML =
+          '<div class="download-empty">No hay capas disponibles.</div>';
+
+        return;
+      }
+
+      statusElement.textContent =
+        "Catálogo actualizado: " + totalStudents +
+        " estudiantes identificados y " + totalLayers +
+        " capas vectoriales encontradas.";
+
+      renderStudentLayers();
+
+    } catch (error) {
+
+      console.error("Error GeoServer:", error);
+
+      statusElement.textContent =
+        "No se pudo consultar GeoServer: " + error.message +
+        ". Comprueba la conexión WFS y los permisos CORS del servidor.";
+
+      listElement.innerHTML =
+        '<div class="download-empty">' +
+        'No fue posible cargar el catálogo. ' +
+        'Intenta actualizarlo nuevamente.' +
+        '</div>';
+
+    } finally {
+
+      refreshButton.disabled = false;
+
+    }
+
+  }
+
+  // MOSTRAR ESTUDIANTES Y SUS CAPAS
+  function renderStudentLayers() {
+
+    const search = searchElement.value
+      .trim()
+      .toUpperCase();
+
+    listElement.innerHTML = "";
+
+    const students = Object.keys(studentLayers).sort();
+
+    let visibleStudents = 0;
+    let visibleLayers = 0;
+
+    students.forEach(surname => {
+
+      const matchingLayers = studentLayers[surname].filter(layer => {
+
+        return surname.includes(search) ||
+          layer.toUpperCase().includes(search);
+
+      });
+
+      if (matchingLayers.length === 0) return;
+
+      visibleStudents++;
+      visibleLayers += matchingLayers.length;
+
+      const card = document.createElement("div");
+
+      card.className = "student-download-card";
+
+      const title = document.createElement("h3");
+      title.textContent = surname;
+
+      const count = document.createElement("div");
+      count.className = "student-layer-count";
+      count.textContent =
+        matchingLayers.length + " capa(s) publicada(s)";
+
+      card.appendChild(title);
+      card.appendChild(count);
+
+      matchingLayers.sort().forEach(layerName => {
+
+        const row = document.createElement("div");
+        row.className = "student-layer";
+
+        const name = document.createElement("span");
+        name.className = "student-layer-name";
+        name.textContent = layerName;
+
+        const download = document.createElement("a");
+        download.className = "download-kml-button";
+        download.textContent = "Descargar KML";
+        download.href = createKMLUrl(layerName);
+        download.target = "_blank";
+        download.rel = "noopener noreferrer";
+        download.setAttribute(
+          "aria-label",
+          "Descargar capa " + layerName + " en formato KML"
+        );
+
+        row.appendChild(name);
+        row.appendChild(download);
+
+        card.appendChild(row);
+
+      });
+
+      listElement.appendChild(card);
+
+    });
+
+    if (visibleStudents === 0) {
+
+      listElement.innerHTML =
+        '<div class="download-empty">' +
+        'No se encontraron estudiantes o capas con ese criterio.' +
+        '</div>';
+
+    }
+
+    statusElement.textContent =
+      visibleStudents + " estudiante(s) y " +
+      visibleLayers + " capa(s) visibles.";
+
+  }
+
+  // BUSCADOR
+  searchElement.addEventListener("input", renderStudentLayers);
+
+  // ACTUALIZAR CATÁLOGO
+  refreshButton.addEventListener("click", loadGeoServerLayers);
+
+  // CONSULTA INICIAL
+  loadGeoServerLayers();
+
+})();
+
+</script>
