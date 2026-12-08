@@ -594,10 +594,13 @@ document.getElementById("year").textContent = new Date().getFullYear();
   </script>
 </body>
 
-  <!-- =====================================================
-     SECCIÓN DE GESTIÓN DE DESCARGAS GEOSERVER
+
+
+<!-- =====================================================
+     SECCIÓN DE DESCARGAS DE CAPAS DE ESTUDIANTES
+     GEOSERVER
 ===================================================== -->
-  
+
 <section class="section wrap" id="descargas-geoserver">
 
   <div class="section-heading">
@@ -605,9 +608,11 @@ document.getElementById("year").textContent = new Date().getFullYear();
       <p class="eyebrow">RECURSOS GEOGRÁFICOS</p>
       <h2>Descargas de capas<br>de estudiantes.</h2>
     </div>
+
     <p class="section-note">
       Selecciona el apellido de cada estudiante para consultar
-      y descargar sus capas geográficas en formato KML.
+      sus capas geográficas y descargarlas individualmente
+      en formato KML.
     </p>
   </div>
 
@@ -615,7 +620,7 @@ document.getElementById("year").textContent = new Date().getFullYear();
 
     <div class="downloads-toolbar">
       <button type="button" id="refresh-downloads">
-        Actualizar catálogo
+        ↻ Actualizar catálogo
       </button>
     </div>
 
@@ -625,16 +630,32 @@ document.getElementById("year").textContent = new Date().getFullYear();
 
     <div id="student-downloads-list"></div>
 
+    <p class="download-note">
+      Las capas se agrupan automáticamente por el apellido
+      que aparece antes del primer guion bajo (_) o guion medio (-).
+      Ejemplo: SALAS_rios, PEREZ_cuencas.
+    </p>
+
   </div>
+
 </section>
 
+
+<!-- =====================================================
+     ESTILOS CSS
+===================================================== -->
+
 <style>
+
+.downloads-container {
+  margin-top: 30px;
+}
+
 .downloads-toolbar {
   margin: 25px 0;
 }
 
-.downloads-toolbar button,
-.student-toggle {
+.downloads-toolbar button {
   background: #173c5b;
   color: white;
   border: none;
@@ -642,11 +663,26 @@ document.getElementById("year").textContent = new Date().getFullYear();
   padding: 14px 20px;
   cursor: pointer;
   font-weight: 600;
+  font-size: 14px;
 }
 
-.downloads-toolbar button:hover,
-.student-toggle:hover {
+.downloads-toolbar button:hover {
   background: #28658c;
+}
+
+.downloads-toolbar button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+#downloads-status {
+  padding: 14px;
+  background: #f0f4f7;
+  color: #34495e;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .student-card {
@@ -655,27 +691,38 @@ document.getElementById("year").textContent = new Date().getFullYear();
   border-radius: 10px;
   overflow: hidden;
   background: white;
+  box-shadow: 0 3px 12px rgba(0,0,0,.04);
 }
 
 .student-toggle {
   width: 100%;
-  text-align: left;
+  background: #173c5b;
+  color: white;
+  border: none;
+  padding: 17px 20px;
+  cursor: pointer;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  text-align: left;
   font-size: 16px;
-  border-radius: 0;
+  font-weight: 600;
 }
 
-.student-toggle .student-total {
+.student-toggle:hover {
+  background: #28658c;
+}
+
+.student-total {
   font-size: 12px;
   font-weight: normal;
-  opacity: .85;
+  opacity: .9;
 }
 
 .student-layers {
   display: none;
   padding: 10px 20px;
+  background: #fff;
 }
 
 .student-layers.visible {
@@ -703,12 +750,14 @@ document.getElementById("year").textContent = new Date().getFullYear();
 }
 
 .download-kml {
+  display: inline-block;
   background: #21865a;
   color: white !important;
   text-decoration: none !important;
-  padding: 9px 14px;
+  padding: 9px 15px;
   border-radius: 6px;
   font-size: 13px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -716,67 +765,118 @@ document.getElementById("year").textContent = new Date().getFullYear();
   background: #176c46;
 }
 
-#downloads-status {
-  padding: 14px;
-  background: #f0f4f7;
+.download-note {
+  margin-top: 25px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #718096;
+}
+
+.download-empty {
+  padding: 25px;
+  text-align: center;
+  color: #718096;
+  background: #f7f9fb;
   border-radius: 8px;
-  margin-bottom: 20px;
 }
 
 @media(max-width:600px) {
+
   .layer-download {
     flex-direction: column;
     align-items: flex-start;
   }
+
+  .downloads-toolbar button {
+    width: 100%;
+  }
+
 }
+
 </style>
 
+
+<!-- =====================================================
+     JAVASCRIPT: CONEXIÓN CON GEOSERVER WFS
+===================================================== -->
+
 <script>
+
 (() => {
 
+  // DIRECCIÓN DEL GEOSERVER
   const GEOSERVER_URL =
     "https://geoserver.idesinde.com:8443/geoserver/ows";
 
-  const status = document.getElementById("downloads-status");
-  const container = document.getElementById("student-downloads-list");
-  const refresh = document.getElementById("refresh-downloads");
+  const status =
+    document.getElementById("downloads-status");
+
+  const container =
+    document.getElementById("student-downloads-list");
+
+  const refresh =
+    document.getElementById("refresh-downloads");
 
   let studentLayers = {};
 
+  // IDENTIFICAR APELLIDO
+  // Ejemplo: SALAS_rios -> SALAS
+
   function getSurname(layerName) {
+
     const name = layerName.split(":").pop();
+
     const separator = name.search(/[_-]/);
 
-    if (separator < 0) return "SIN APELLIDO IDENTIFICADO";
+    if (separator < 0) {
+      return "SIN APELLIDO IDENTIFICADO";
+    }
 
-    return name.substring(0, separator).trim().toUpperCase()
-      || "SIN APELLIDO IDENTIFICADO";
+    return name.substring(0, separator)
+      .trim()
+      .toUpperCase() || "SIN APELLIDO IDENTIFICADO";
+
   }
 
+
+  // GENERAR ENLACE DE DESCARGA KML
+
   function getKMLUrl(layerName) {
+
     const params = new URLSearchParams({
+
       service: "WFS",
       version: "1.1.0",
       request: "GetFeature",
       typeName: layerName,
       outputFormat: "KML"
+
     });
 
     return GEOSERVER_URL + "?" + params.toString();
+
   }
+
+
+  // CONSULTAR CATÁLOGO GEOSERVER
 
   async function loadLayers() {
 
-    status.textContent = "Consultando capas de GeoServer...";
+    status.textContent =
+      "Consultando las capas publicadas en GeoServer...";
+
     container.innerHTML = "";
+
     refresh.disabled = true;
 
     try {
 
       const params = new URLSearchParams({
+
         service: "WFS",
         version: "1.1.0",
         request: "GetCapabilities"
+
       });
 
       const response = await fetch(
@@ -784,7 +884,11 @@ document.getElementById("year").textContent = new Date().getFullYear();
       );
 
       if (!response.ok) {
-        throw new Error("Error HTTP " + response.status);
+
+        throw new Error(
+          "Error HTTP " + response.status
+        );
+
       }
 
       const xmlText = await response.text();
@@ -795,20 +899,24 @@ document.getElementById("year").textContent = new Date().getFullYear();
       );
 
       if (xml.getElementsByTagName("parsererror").length) {
-        throw new Error("Respuesta XML no válida");
+        throw new Error("Respuesta XML no válida.");
       }
 
       const exception = xml.getElementsByTagNameNS(
         "*", "ExceptionText"
       )[0];
 
-      if (exception) throw new Error(exception.textContent);
+      if (exception) {
+        throw new Error(exception.textContent);
+      }
 
       const features = Array.from(
         xml.getElementsByTagNameNS("*", "FeatureType")
       );
 
       studentLayers = {};
+
+      // AGRUPAR CAPAS POR APELLIDO
 
       features.forEach(feature => {
 
@@ -824,7 +932,9 @@ document.getElementById("year").textContent = new Date().getFullYear();
         const surname = getSurname(layerName);
 
         if (!studentLayers[surname]) {
+
           studentLayers[surname] = [];
+
         }
 
         studentLayers[surname].push(layerName);
@@ -833,91 +943,169 @@ document.getElementById("year").textContent = new Date().getFullYear();
 
       renderStudents();
 
-      const students = Object.keys(studentLayers).length;
-      const layers = Object.values(studentLayers)
-        .reduce((total, items) => total + items.length, 0);
+      const totalStudents =
+        Object.keys(studentLayers).length;
+
+      const totalLayers =
+        Object.values(studentLayers)
+          .reduce((total, layers) => total + layers.length, 0);
 
       status.textContent =
-        "Catálogo actualizado: " + students +
-        " estudiantes y " + layers + " capas encontradas.";
+        "Catálogo actualizado: " +
+        totalStudents + " estudiantes identificados y " +
+        totalLayers + " capas encontradas.";
 
-    } catch(error) {
+    }
 
-      console.error(error);
+    catch(error) {
+
+      console.error("Error GeoServer:", error);
 
       status.textContent =
-        "No se pudo consultar GeoServer: " + error.message +
+        "No se pudo consultar GeoServer: " +
+        error.message +
         ". Comprueba WFS, CORS y los permisos del servidor.";
 
-      container.textContent =
-        "No fue posible cargar las capas.";
+      container.innerHTML = "";
 
-    } finally {
-      refresh.disabled = false;
+      const message = document.createElement("div");
+      message.className = "download-empty";
+      message.textContent =
+        "No fue posible cargar las capas. Comprueba la conexión con el servidor.";
+
+      container.appendChild(message);
+
     }
+
+    finally {
+
+      refresh.disabled = false;
+
+    }
+
   }
+
+
+  // CREAR BOTONES DE ESTUDIANTES Y SUS CAPAS
 
   function renderStudents() {
 
     container.innerHTML = "";
 
-    const surnames = Object.keys(studentLayers).sort();
+    const surnames =
+      Object.keys(studentLayers).sort();
 
     if (surnames.length === 0) {
-      container.textContent = "No hay capas publicadas.";
+
+      container.innerHTML =
+        '<div class="download-empty">' +
+        'No hay capas vectoriales publicadas en GeoServer.' +
+        '</div>';
+
       return;
+
     }
 
-    surnames.forEach((surname, index) => {
+    surnames.forEach(surname => {
+
+      // TARJETA DEL ESTUDIANTE
 
       const card = document.createElement("div");
+
       card.className = "student-card";
 
+
+      // BOTÓN DEL APELLIDO
+
       const button = document.createElement("button");
+
       button.type = "button";
+
       button.className = "student-toggle";
+
       button.setAttribute("aria-expanded", "false");
 
+
       const name = document.createElement("span");
+
       name.textContent = surname;
 
+
       const total = document.createElement("span");
+
       total.className = "student-total";
+
       total.textContent =
         studentLayers[surname].length + " capas  +";
 
-      button.append(name, total);
 
-      const layersContainer = document.createElement("div");
+      button.appendChild(name);
+
+      button.appendChild(total);
+
+
+      // CONTENEDOR DE CAPAS
+
+      const layersContainer =
+        document.createElement("div");
+
       layersContainer.className = "student-layers";
+
+
+      // GENERAR BOTÓN DE DESCARGA PARA CADA CAPA
 
       studentLayers[surname].sort().forEach(layerName => {
 
         const row = document.createElement("div");
+
         row.className = "layer-download";
 
+
         const layer = document.createElement("span");
+
         layer.className = "layer-name";
+
         layer.textContent = layerName;
 
+
         const link = document.createElement("a");
+
         link.className = "download-kml";
+
         link.textContent = "Descargar KML";
+
         link.href = getKMLUrl(layerName);
+
         link.target = "_blank";
+
         link.rel = "noopener noreferrer";
 
-        row.append(layer, link);
+        link.setAttribute(
+          "aria-label",
+          "Descargar " + layerName + " en KML"
+        );
+
+
+        row.appendChild(layer);
+
+        row.appendChild(link);
+
         layersContainer.appendChild(row);
 
       });
+
+
+      // ABRIR Y CERRAR CAPAS
 
       button.addEventListener("click", () => {
 
         const isOpen =
           layersContainer.classList.toggle("visible");
 
-        button.setAttribute("aria-expanded", String(isOpen));
+        button.setAttribute(
+          "aria-expanded",
+          String(isOpen)
+        );
 
         total.textContent =
           studentLayers[surname].length +
@@ -925,18 +1113,31 @@ document.getElementById("year").textContent = new Date().getFullYear();
 
       });
 
-      card.append(button, layersContainer);
+
+      card.appendChild(button);
+
+      card.appendChild(layersContainer);
+
       container.appendChild(card);
 
     });
+
   }
 
+
+  // ACTUALIZAR CATÁLOGO
+
   refresh.addEventListener("click", loadLayers);
+
+
+  // INICIAR CONSULTA
 
   loadLayers();
 
 })();
+
 </script>
+
 
 </html>
 
