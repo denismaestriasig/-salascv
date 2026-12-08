@@ -387,156 +387,252 @@ a { color:var(--teal); }
    CONFIGURACIÓN GENERAL
 ========================================================= */
 
-function initializeMapViewer() {
+/* Pega aquí tu clave de Google Maps Platform.
+   Debes habilitar Map Tiles API y configurar la facturación. */
+const GOOGLE_MAPS_API_KEY = "PEGA_AQUI_TU_CLAVE_DE_GOOGLE_MAPS_PLATFORM";
 
- const status =
- document.getElementById("visor-status");
+const GEOSERVER_URL = "https://geoserver.idesinde.com:8443/geoserver/ows";
 
- const layerList =
- document.getElementById("layer-list");
+/* Menú móvil y año del pie de página */
+document.querySelector(".menu-toggle").addEventListener("click", function () {
+  const nav = document.querySelector(".nav");
+  const opened = nav.classList.toggle("open");
+  this.setAttribute("aria-expanded", String(opened));
+});
 
- const osmLayer =
- new ol.layer.Tile({
-  source:new ol.source.OSM(),
-  visible:true
- });
-
- const definitions = [
-
- {
-  title:"Áreas protegidas",
-  name:"salas:AreasPCRPB",
-  visible:true
- },
-
- {
-  title:"Ríos",
-  name:"salas:rioscrpb",
-  visible:false
- },
-
- {
-  title:"Poblados",
-  name:"salas:PobladosCRPB",
-  visible:false
- }
-
- ];
-
- const overlays =
- definitions.map(def => {
-
-  const layer =
-  new ol.layer.Tile({
-
-   source:
-   new ol.source.TileWMS({
-
-    url:GEOSERVER_URL,
-
-    params:{
-     LAYERS:def.name,
-     FORMAT:"image/png",
-     TRANSPARENT:true,
-     TILED:true
-    },
-
-    serverType:"geoserver",
-    crossOrigin:"anonymous"
-
-   }),
-
-   visible:def.visible,
-   opacity:0.8
-
+document.querySelectorAll(".nav a").forEach(link => {
+  link.addEventListener("click", () => {
+    document.querySelector(".nav").classList.remove("open");
   });
+});
 
-  layer.set("title",def.title);
-  layer.set("layerName",def.name);
+document.getElementById("year").textContent = new Date().getFullYear();
 
-  return layer;
 
- });
+/* =========================================================
+   VISOR OPENLAYERS
+========================================================= */
 
- const map =
- new ol.Map({
+async function createGoogleSession(mapType) {
+  if (!GOOGLE_MAPS_API_KEY || GOOGLE_MAPS_API_KEY.startsWith("PEGA_AQUI")) {
+    throw new Error("Falta configurar la clave API de Google Maps Platform.");
+  }
 
-  target:"map",
-
-  layers:[
-   osmLayer,
-   ...overlays
-  ],
-
-  view:new ol.View({
-
-   center:
-   ol.proj.fromLonLat(
-   [-84.1,9.9]
-   ),
-
-   zoom:8
-
-  })
-
- });
-
- overlays.forEach(layer => {
-
-  const wrapper =
-  document.createElement("div");
-
-  wrapper.className =
-  "visor-layer";
-
-  const checkbox =
-  document.createElement("input");
-
-  checkbox.type="checkbox";
-  checkbox.checked=
-  layer.getVisible();
-
-  checkbox.addEventListener(
-  "change",
-  ()=>{
-
-   layer.setVisible(
-   checkbox.checked
-   );
-
-  });
-
-  const label =
-  document.createElement("label");
-
-  label.append(
-  checkbox,
-  document.createTextNode(
-  layer.get("title")
-  ));
-
-  wrapper.appendChild(label);
-
-  layerList.appendChild(
-  wrapper
+  const response = await fetch(
+    "https://tile.googleapis.com/v1/createSession?key=" +
+    encodeURIComponent(GOOGLE_MAPS_API_KEY),
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        mapType: mapType,
+        language: "es",
+        region: "CR"
+      })
+    }
   );
 
-  layer.getSource().on(
-  "tileloaderror",
-  ()=>{
+  if (!response.ok) {
+    throw new Error("Google Maps no pudo crear la sesión. HTTP " + response.status);
+  }
 
-   status.textContent =
-   "Error cargando " +
-   layer.get("layerName");
+  const data = await response.json();
+  if (!data.session) {
+    throw new Error("Google Maps no devolvió un identificador de sesión.");
+  }
 
+  return data.session;
+}
+
+async function initializeMapViewer() {
+  const status = document.getElementById("visor-status");
+  const layerList = document.getElementById("layer-list");
+
+  if (!window.ol) {
+    status.textContent = "No se pudo cargar OpenLayers. Comprueba tu conexión.";
+    return;
+  }
+
+  /* Mapas base */
+  const osmLayer = new ol.layer.Tile({
+    source: new ol.source.OSM(),
+    visible: true
   });
 
- });
+  const googleRoadLayer = new ol.layer.Tile({
+    source: new ol.source.XYZ({}),
+    visible: false
+  });
 
- status.textContent =
- "Visor cargado correctamente";
+  const googleSatelliteLayer = new ol.layer.Tile({
+    source: new ol.source.XYZ({}),
+    visible: false
+  });
 
+  /* Capas WMS publicadas en el espacio de trabajo salas */
+  const definitions = [
+    {
+      title: "Áreas protegidas",
+      name: "salas:AreasPCRPB",
+      visible: true
+    },
+    {
+      title: "Ríos",
+      name: "salas:rioscrpb",
+      visible: false
+    },
+    {
+      title: "Poblados",
+      name: "salas:PobladosCRPB",
+      visible: false
+    }
+  ];
+
+  const overlays = definitions.map(definition => {
+    const layer = new ol.layer.Tile({
+      source: new ol.source.TileWMS({
+        url: GEOSERVER_URL,
+        params: {
+          LAYERS: definition.name,
+          STYLES: "",
+          FORMAT: "image/png",
+          TRANSPARENT: true,
+          VERSION: "1.1.1"
+        },
+        serverType: "geoserver",
+        crossOrigin: "anonymous"
+      }),
+      visible: definition.visible,
+      opacity: 0.8
+    });
+
+    layer.set("title", definition.title);
+    layer.set("layerName", definition.name);
+    return layer;
+  });
+
+  /* Crear mapa */
+  const map = new ol.Map({
+    target: "map",
+    layers: [
+      osmLayer,
+      googleRoadLayer,
+      googleSatelliteLayer,
+      ...overlays
+    ],
+    view: new ol.View({
+      center: ol.proj.fromLonLat([-84.1, 9.9]),
+      zoom: 7
+    }),
+    controls: ol.control.defaults().extend([
+      new ol.control.ScaleLine()
+    ])
+  });
+
+  /* Controles de visibilidad y transparencia para WMS */
+  overlays.forEach(layer => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "visor-layer";
+
+    const header = document.createElement("div");
+    header.className = "visor-layer-header";
+
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = layer.getVisible();
+    checkbox.addEventListener("change", () => {
+      layer.setVisible(checkbox.checked);
+    });
+
+    const name = document.createElement("span");
+    name.textContent = layer.get("title");
+    label.append(checkbox, name);
+
+    const value = document.createElement("span");
+    value.textContent = Math.round(layer.getOpacity() * 100) + "%";
+    header.append(label, value);
+
+    const range = document.createElement("input");
+    range.type = "range";
+    range.min = "0";
+    range.max = "100";
+    range.value = String(Math.round(layer.getOpacity() * 100));
+    range.setAttribute("aria-label", "Transparencia " + layer.get("title"));
+
+    range.addEventListener("input", () => {
+      const opacity = Number(range.value) / 100;
+      layer.setOpacity(opacity);
+      value.textContent = range.value + "%";
+    });
+
+    wrapper.append(header, range);
+    layerList.appendChild(wrapper);
+  });
+
+  /* Cambiar mapa base */
+  document.querySelectorAll('input[name="basemap"]').forEach(input => {
+    input.addEventListener("change", () => {
+      if (!input.checked) return;
+
+      osmLayer.setVisible(input.value === "osm");
+      googleRoadLayer.setVisible(input.value === "google-road");
+      googleSatelliteLayer.setVisible(input.value === "google-satellite");
+
+      if (input.value === "google-road" && !googleRoadLayer.getSource().getUrls()) {
+        status.textContent = "Conectando con Google Maps...";
+        loadGoogleBase("roadmap", googleRoadLayer, status);
+      }
+
+      if (input.value === "google-satellite" && !googleSatelliteLayer.getSource().getUrls()) {
+        status.textContent = "Conectando con Google Maps Satélite...";
+        loadGoogleBase("satellite", googleSatelliteLayer, status);
+      }
+    });
+  });
+
+  async function loadGoogleBase(mapType, layer, statusElement) {
+    try {
+      const session = await createGoogleSession(mapType);
+      const url =
+        "https://tile.googleapis.com/v1/2dtiles/{z}/{x}/{y}" +
+        "?session=" + encodeURIComponent(session) +
+        "&key=" + encodeURIComponent(GOOGLE_MAPS_API_KEY);
+
+      layer.setSource(new ol.source.XYZ({
+        url: url,
+        maxZoom: 21,
+        attributions: "Map tiles © Google"
+      }));
+
+      statusElement.textContent = "Mapa de Google Maps cargado.";
+    } catch (error) {
+      console.error(error);
+      statusElement.textContent = error.message;
+    }
+  }
+
+  /* Detectar errores de las capas WMS */
+  let wmsErrorShown = false;
+
+  overlays.forEach(layer => {
+    layer.getSource().on("tileloaderror", () => {
+      if (!wmsErrorShown) {
+        wmsErrorShown = true;
+        status.textContent =
+          "Una capa WMS no respondió. Revisa que esté publicada en GeoServer y que el servicio WMS esté habilitado.";
+      }
+    });
+  });
+
+  status.textContent =
+    "Visor listo. OpenStreetMap está activo. Puedes seleccionar Google Maps o activar las capas temáticas.";
+
+  window.mapCurriculum = map;
 }
+
+initializeMapViewer();
+
 
 /* =========================================================
    GESTIÓN DE DESCARGAS WFS EN FORMATO KML
