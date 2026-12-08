@@ -593,5 +593,350 @@ document.getElementById("year").textContent = new Date().getFullYear();
     });
   </script>
 </body>
+
+  <!-- =====================================================
+     SECCIÓN DE GESTIÓN DE DESCARGAS GEOSERVER
+===================================================== -->
+  
+<section class="section wrap" id="descargas-geoserver">
+
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">RECURSOS GEOGRÁFICOS</p>
+      <h2>Descargas de capas<br>de estudiantes.</h2>
+    </div>
+    <p class="section-note">
+      Selecciona el apellido de cada estudiante para consultar
+      y descargar sus capas geográficas en formato KML.
+    </p>
+  </div>
+
+  <div class="downloads-container">
+
+    <div class="downloads-toolbar">
+      <button type="button" id="refresh-downloads">
+        Actualizar catálogo
+      </button>
+    </div>
+
+    <div id="downloads-status" role="status">
+      Consultando GeoServer...
+    </div>
+
+    <div id="student-downloads-list"></div>
+
+  </div>
+</section>
+
+<style>
+.downloads-toolbar {
+  margin: 25px 0;
+}
+
+.downloads-toolbar button,
+.student-toggle {
+  background: #173c5b;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 14px 20px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.downloads-toolbar button:hover,
+.student-toggle:hover {
+  background: #28658c;
+}
+
+.student-card {
+  margin: 15px 0;
+  border: 1px solid #dce3e9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: white;
+}
+
+.student-toggle {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  border-radius: 0;
+}
+
+.student-toggle .student-total {
+  font-size: 12px;
+  font-weight: normal;
+  opacity: .85;
+}
+
+.student-layers {
+  display: none;
+  padding: 10px 20px;
+}
+
+.student-layers.visible {
+  display: block;
+}
+
+.layer-download {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #edf0f2;
+}
+
+.layer-download:last-child {
+  border-bottom: none;
+}
+
+.layer-name {
+  color: #34495e;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.download-kml {
+  background: #21865a;
+  color: white !important;
+  text-decoration: none !important;
+  padding: 9px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.download-kml:hover {
+  background: #176c46;
+}
+
+#downloads-status {
+  padding: 14px;
+  background: #f0f4f7;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+@media(max-width:600px) {
+  .layer-download {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+</style>
+
+<script>
+(() => {
+
+  const GEOSERVER_URL =
+    "https://geoserver.idesinde.com:8443/geoserver/ows";
+
+  const status = document.getElementById("downloads-status");
+  const container = document.getElementById("student-downloads-list");
+  const refresh = document.getElementById("refresh-downloads");
+
+  let studentLayers = {};
+
+  function getSurname(layerName) {
+    const name = layerName.split(":").pop();
+    const separator = name.search(/[_-]/);
+
+    if (separator < 0) return "SIN APELLIDO IDENTIFICADO";
+
+    return name.substring(0, separator).trim().toUpperCase()
+      || "SIN APELLIDO IDENTIFICADO";
+  }
+
+  function getKMLUrl(layerName) {
+    const params = new URLSearchParams({
+      service: "WFS",
+      version: "1.1.0",
+      request: "GetFeature",
+      typeName: layerName,
+      outputFormat: "KML"
+    });
+
+    return GEOSERVER_URL + "?" + params.toString();
+  }
+
+  async function loadLayers() {
+
+    status.textContent = "Consultando capas de GeoServer...";
+    container.innerHTML = "";
+    refresh.disabled = true;
+
+    try {
+
+      const params = new URLSearchParams({
+        service: "WFS",
+        version: "1.1.0",
+        request: "GetCapabilities"
+      });
+
+      const response = await fetch(
+        GEOSERVER_URL + "?" + params.toString()
+      );
+
+      if (!response.ok) {
+        throw new Error("Error HTTP " + response.status);
+      }
+
+      const xmlText = await response.text();
+
+      const xml = new DOMParser().parseFromString(
+        xmlText,
+        "application/xml"
+      );
+
+      if (xml.getElementsByTagName("parsererror").length) {
+        throw new Error("Respuesta XML no válida");
+      }
+
+      const exception = xml.getElementsByTagNameNS(
+        "*", "ExceptionText"
+      )[0];
+
+      if (exception) throw new Error(exception.textContent);
+
+      const features = Array.from(
+        xml.getElementsByTagNameNS("*", "FeatureType")
+      );
+
+      studentLayers = {};
+
+      features.forEach(feature => {
+
+        const nameElement =
+          feature.getElementsByTagNameNS("*", "Name")[0];
+
+        if (!nameElement) return;
+
+        const layerName = nameElement.textContent.trim();
+
+        if (!layerName) return;
+
+        const surname = getSurname(layerName);
+
+        if (!studentLayers[surname]) {
+          studentLayers[surname] = [];
+        }
+
+        studentLayers[surname].push(layerName);
+
+      });
+
+      renderStudents();
+
+      const students = Object.keys(studentLayers).length;
+      const layers = Object.values(studentLayers)
+        .reduce((total, items) => total + items.length, 0);
+
+      status.textContent =
+        "Catálogo actualizado: " + students +
+        " estudiantes y " + layers + " capas encontradas.";
+
+    } catch(error) {
+
+      console.error(error);
+
+      status.textContent =
+        "No se pudo consultar GeoServer: " + error.message +
+        ". Comprueba WFS, CORS y los permisos del servidor.";
+
+      container.textContent =
+        "No fue posible cargar las capas.";
+
+    } finally {
+      refresh.disabled = false;
+    }
+  }
+
+  function renderStudents() {
+
+    container.innerHTML = "";
+
+    const surnames = Object.keys(studentLayers).sort();
+
+    if (surnames.length === 0) {
+      container.textContent = "No hay capas publicadas.";
+      return;
+    }
+
+    surnames.forEach((surname, index) => {
+
+      const card = document.createElement("div");
+      card.className = "student-card";
+
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "student-toggle";
+      button.setAttribute("aria-expanded", "false");
+
+      const name = document.createElement("span");
+      name.textContent = surname;
+
+      const total = document.createElement("span");
+      total.className = "student-total";
+      total.textContent =
+        studentLayers[surname].length + " capas  +";
+
+      button.append(name, total);
+
+      const layersContainer = document.createElement("div");
+      layersContainer.className = "student-layers";
+
+      studentLayers[surname].sort().forEach(layerName => {
+
+        const row = document.createElement("div");
+        row.className = "layer-download";
+
+        const layer = document.createElement("span");
+        layer.className = "layer-name";
+        layer.textContent = layerName;
+
+        const link = document.createElement("a");
+        link.className = "download-kml";
+        link.textContent = "Descargar KML";
+        link.href = getKMLUrl(layerName);
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        row.append(layer, link);
+        layersContainer.appendChild(row);
+
+      });
+
+      button.addEventListener("click", () => {
+
+        const isOpen =
+          layersContainer.classList.toggle("visible");
+
+        button.setAttribute("aria-expanded", String(isOpen));
+
+        total.textContent =
+          studentLayers[surname].length +
+          " capas " + (isOpen ? "−" : "+");
+
+      });
+
+      card.append(button, layersContainer);
+      container.appendChild(card);
+
+    });
+  }
+
+  refresh.addEventListener("click", loadLayers);
+
+  loadLayers();
+
+})();
+</script>
+
 </html>
 
