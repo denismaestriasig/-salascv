@@ -600,11 +600,11 @@ Descargar capas del geoserver
 ========================================== */
 
 
+
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -612,17 +612,12 @@ Descargar capas del geoserver
 
 <style>
 
-/**********************************************************
- ESTILOS GENERALES
-**********************************************************/
-
 :root {
     --azul: #1976d2;
     --azul-hover: #0d47a1;
     --verde: #2e7d32;
     --gris: #f4f6f9;
-    --borde: #dce2e8;
-    --texto: #333333;
+    --texto: #333;
 }
 
 * {
@@ -638,9 +633,7 @@ body {
     padding: 20px;
 }
 
-/**********************************************************
- ENCABEZADO
-**********************************************************/
+/* ENCABEZADO */
 
 header {
     background: var(--azul);
@@ -655,14 +648,6 @@ header h1 {
     margin-bottom: 12px;
 }
 
-header p {
-    font-size: 15px;
-}
-
-/**********************************************************
- BUSCADOR
-**********************************************************/
-
 #buscador {
     width: 100%;
     max-width: 500px;
@@ -673,9 +658,7 @@ header p {
     font-size: 16px;
 }
 
-/**********************************************************
- BOTÓN ACTUALIZAR
-**********************************************************/
+/* ACTUALIZAR */
 
 #actualizar {
     display: block;
@@ -694,20 +677,22 @@ header p {
     background: #1b5e20;
 }
 
-/**********************************************************
- ESTADO DEL SERVIDOR
-**********************************************************/
+#actualizar:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+/* ESTADO */
 
 #estado {
     text-align: center;
     padding: 15px;
     margin-bottom: 15px;
     color: #555;
+    overflow-wrap: anywhere;
 }
 
-/**********************************************************
- CONTENEDOR DE WORKSPACES
-**********************************************************/
+/* CONTENEDOR */
 
 .grid-workspaces {
     display: grid;
@@ -718,9 +703,7 @@ header p {
     gap: 20px;
 }
 
-/**********************************************************
- TARJETAS
-**********************************************************/
+/* TARJETAS */
 
 .workspace {
     background: white;
@@ -729,9 +712,7 @@ header p {
     box-shadow: 0 2px 8px rgba(0,0,0,.08);
 }
 
-/**********************************************************
- BOTÓN DE CADA WORKSPACE
-**********************************************************/
+/* BOTÓN WORKSPACE */
 
 .boton-workspace {
     width: 100%;
@@ -744,14 +725,12 @@ header p {
     font-size: 16px;
     font-weight: bold;
     text-align: left;
-
     display: flex;
     justify-content: space-between;
     align-items: center;
-
+    gap: 10px;
     margin-bottom: 12px;
     overflow-wrap: anywhere;
-    gap: 10px;
 }
 
 .boton-workspace:hover {
@@ -762,9 +741,7 @@ header p {
     flex-shrink: 0;
 }
 
-/**********************************************************
- INFORMACIÓN DE CAPAS
-**********************************************************/
+/* CONTADOR */
 
 .contador {
     color: #666;
@@ -772,9 +749,7 @@ header p {
     margin-bottom: 10px;
 }
 
-/**********************************************************
- LISTA DE CAPAS
-**********************************************************/
+/* CAPAS */
 
 .lista-capas {
     display: flex;
@@ -783,13 +758,11 @@ header p {
     padding: 5px 5px 12px;
 }
 
-/**********************************************************
- BOTONES DE DESCARGA KML
-**********************************************************/
+/* BOTÓN KML */
 
 .boton-capa {
     width: 100%;
-    background: #2e7d32;
+    background: var(--verde);
     color: white;
     border: none;
     padding: 12px;
@@ -804,9 +777,7 @@ header p {
     background: #1b5e20;
 }
 
-/**********************************************************
- PIE DE PÁGINA
-**********************************************************/
+/* PIE */
 
 footer {
     text-align: center;
@@ -816,9 +787,7 @@ footer {
     font-size: 13px;
 }
 
-/**********************************************************
- RESPONSIVE
-**********************************************************/
+/* MÓVILES */
 
 @media(max-width:600px) {
 
@@ -840,10 +809,7 @@ footer {
 
 </head>
 
-
 <body>
-
-<!-- ENCABEZADO -->
 
 <header>
 
@@ -861,48 +827,30 @@ footer {
 
 </header>
 
-
-<!-- BOTÓN ACTUALIZAR -->
-
-<button id="actualizar" onclick="cargarGeoServer()">
+<button id="actualizar" type="button">
 
     ↻ Actualizar espacios de trabajo
 
 </button>
 
-
-<!-- ESTADO -->
-
-<div id="estado">
-
+<div id="estado" role="status" aria-live="polite">
     Conectando con GeoServer...
-
 </div>
-
-
-<!-- CONTENEDOR DE WORKSPACES -->
 
 <section
     id="contenedor-workspaces"
     class="grid-workspaces">
-
 </section>
 
-
-<!-- PIE DE PÁGINA -->
-
 <footer>
-
     © Curso SIG - Plataforma GeoServer
-
 </footer>
-
 
 
 <script>
 
 /**********************************************************
- CONFIGURACIÓN DEL SERVIDOR GEOSERVER
+ CONFIGURACIÓN GEOSERVER
 **********************************************************/
 
 const GEOSERVER =
@@ -913,7 +861,7 @@ GEOSERVER + "/ows";
 
 
 /**********************************************************
- CONSULTAR ESPACIOS DE TRABAJO Y CAPAS
+ CONSULTAR GEOSERVER
 **********************************************************/
 
 async function cargarGeoServer() {
@@ -928,7 +876,7 @@ async function cargarGeoServer() {
         document.getElementById("actualizar");
 
     estado.textContent =
-        "Consultando GeoServer...";
+        "Consultando espacios de trabajo...";
 
     botonActualizar.disabled = true;
 
@@ -937,18 +885,31 @@ async function cargarGeoServer() {
     try {
 
         const parametros = new URLSearchParams({
-
             service: "WFS",
-
             version: "1.1.0",
-
             request: "GetCapabilities"
-
         });
 
-        const respuesta = await fetch(
-            WFS + "?" + parametros.toString()
-        );
+        const url =
+            WFS + "?" + parametros.toString();
+
+        /**************************************************
+         SOLICITUD CORS
+        **************************************************/
+
+        const respuesta = await fetch(url, {
+
+            method: "GET",
+
+            mode: "cors",
+
+            credentials: "omit",
+
+            headers: {
+                "Accept": "application/xml"
+            }
+
+        });
 
         if (!respuesta.ok) {
 
@@ -975,7 +936,7 @@ async function cargarGeoServer() {
         ) {
 
             throw new Error(
-                "Respuesta XML no válida"
+                "GeoServer devolvió un XML inválido."
             );
 
         }
@@ -993,6 +954,10 @@ async function cargarGeoServer() {
             );
 
         }
+
+        /**************************************************
+         OBTENER CAPAS
+        **************************************************/
 
         const tipos =
             Array.from(
@@ -1012,7 +977,7 @@ async function cargarGeoServer() {
         }
 
         /**************************************************
-         AGRUPAR CAPAS POR WORKSPACE
+         AGRUPAR POR WORKSPACE
         **************************************************/
 
         const workspaces = {};
@@ -1053,9 +1018,8 @@ async function cargarGeoServer() {
 
         });
 
-
         /**************************************************
-         CREAR BOTONES DE WORKSPACES
+         GENERAR WORKSPACES
         **************************************************/
 
         const nombres =
@@ -1064,7 +1028,7 @@ async function cargarGeoServer() {
         if (nombres.length === 0) {
 
             estado.textContent =
-                "No se encontraron espacios de trabajo con capas WFS.";
+                "No se encontraron workspaces con capas WFS.";
 
             return;
 
@@ -1079,24 +1043,18 @@ async function cargarGeoServer() {
 
         });
 
-
-        /**************************************************
-         RESULTADO
-        **************************************************/
-
         const totalCapas =
-            Object.values(workspaces)
-            .reduce(
+            Object.values(workspaces).reduce(
                 (total, capas) => total + capas.length,
                 0
             );
 
         estado.textContent =
-            "Se encontraron " +
+            "Conexión correcta. " +
             nombres.length +
             " espacios de trabajo y " +
             totalCapas +
-            " capas vectoriales.";
+            " capas encontradas.";
 
         aplicarFiltro();
 
@@ -1104,12 +1062,15 @@ async function cargarGeoServer() {
 
     catch(error) {
 
-        console.error(error);
+        console.error(
+            "Error GeoServer:",
+            error
+        );
 
         estado.textContent =
             "Error al conectar con GeoServer: " +
             error.message +
-            ". Comprueba WFS, CORS y los permisos del servidor.";
+            ". Comprueba CORS, WFS y permisos del servidor.";
 
     }
 
@@ -1123,13 +1084,10 @@ async function cargarGeoServer() {
 
 
 /**********************************************************
- CREAR UN BOTÓN PARA CADA WORKSPACE
+ CREAR BOTÓN DE CADA WORKSPACE
 **********************************************************/
 
-function crearPanelWorkspace(
-    workspace,
-    capas
-) {
+function crearPanelWorkspace(workspace, capas) {
 
     const contenedor =
         document.getElementById(
@@ -1139,12 +1097,10 @@ function crearPanelWorkspace(
     const tarjeta =
         document.createElement("article");
 
-    tarjeta.className =
-        "workspace";
-
+    tarjeta.className = "workspace";
 
     /**************************************************
-     BOTÓN PRINCIPAL DEL WORKSPACE
+     BOTÓN PRINCIPAL
     **************************************************/
 
     const botonWorkspace =
@@ -1153,10 +1109,12 @@ function crearPanelWorkspace(
     botonWorkspace.className =
         "boton-workspace";
 
-    const nombreWorkspace =
+    botonWorkspace.type = "button";
+
+    const nombre =
         document.createElement("span");
 
-    nombreWorkspace.textContent =
+    nombre.textContent =
         "📁 " + workspace;
 
     const flecha =
@@ -1164,36 +1122,25 @@ function crearPanelWorkspace(
 
     flecha.textContent = "▼";
 
-    botonWorkspace.appendChild(
-        nombreWorkspace
-    );
-
-    botonWorkspace.appendChild(
-        flecha
-    );
+    botonWorkspace.appendChild(nombre);
+    botonWorkspace.appendChild(flecha);
 
     botonWorkspace.setAttribute(
         "aria-expanded",
         "false"
     );
 
-    botonWorkspace.type = "button";
-
-
     /**************************************************
-     CONTADOR DE CAPAS
+     CONTADOR
     **************************************************/
 
     const contador =
         document.createElement("p");
 
-    contador.className =
-        "contador";
+    contador.className = "contador";
 
     contador.textContent =
-        capas.length +
-        " capas disponibles";
-
+        capas.length + " capas disponibles";
 
     /**************************************************
      CONTENEDOR DE CAPAS
@@ -1202,15 +1149,12 @@ function crearPanelWorkspace(
     const lista =
         document.createElement("div");
 
-    lista.className =
-        "lista-capas";
+    lista.className = "lista-capas";
 
-    lista.style.display =
-        "none";
-
+    lista.style.display = "none";
 
     /**************************************************
-     CREAR BOTÓN PARA CADA CAPA
+     BOTONES DE DESCARGA
     **************************************************/
 
     capas.forEach(capa => {
@@ -1218,23 +1162,20 @@ function crearPanelWorkspace(
         const boton =
             document.createElement("button");
 
-        boton.className =
-            "boton-capa";
+        boton.className = "boton-capa";
 
         boton.type = "button";
 
-        const nombre =
-            capa.substring(
-                capa.indexOf(":") + 1
-            );
+        const separador =
+            capa.indexOf(":");
+
+        const nombreCapa =
+            capa.substring(separador + 1);
 
         boton.textContent =
             "⬇ Descargar " +
-            nombre +
+            nombreCapa +
             " (KML)";
-
-        boton.title =
-            "Descargar capa " + capa;
 
         boton.addEventListener(
             "click",
@@ -1244,7 +1185,6 @@ function crearPanelWorkspace(
         lista.appendChild(boton);
 
     });
-
 
     /**************************************************
      ABRIR Y CERRAR WORKSPACE
@@ -1271,32 +1211,23 @@ function crearPanelWorkspace(
         }
     );
 
-
     /**************************************************
-     AGREGAR ELEMENTOS A LA TARJETA
+     INSERTAR ELEMENTOS
     **************************************************/
 
-    tarjeta.appendChild(
-        botonWorkspace
-    );
+    tarjeta.appendChild(botonWorkspace);
 
-    tarjeta.appendChild(
-        contador
-    );
+    tarjeta.appendChild(contador);
 
-    tarjeta.appendChild(
-        lista
-    );
+    tarjeta.appendChild(lista);
 
-    contenedor.appendChild(
-        tarjeta
-    );
+    contenedor.appendChild(tarjeta);
 
 }
 
 
 /**********************************************************
- CONSTRUIR URL DE DESCARGA KML
+ CONSTRUIR URL KML
 **********************************************************/
 
 function construirURLKML(capa) {
@@ -1317,17 +1248,13 @@ function construirURLKML(capa) {
 
         });
 
-    return (
-        WFS +
-        "?" +
-        parametros.toString()
-    );
+    return WFS + "?" + parametros.toString();
 
 }
 
 
 /**********************************************************
- DESCARGAR CAPA INDIVIDUAL EN KML
+ DESCARGAR CAPA
 **********************************************************/
 
 function descargarCapa(capa) {
@@ -1345,7 +1272,7 @@ function descargarCapa(capa) {
 
 
 /**********************************************************
- BUSCADOR DE WORKSPACES
+ BUSCADOR
 **********************************************************/
 
 document
@@ -1354,7 +1281,6 @@ document
     "input",
     aplicarFiltro
 );
-
 
 function aplicarFiltro() {
 
@@ -1387,7 +1313,19 @@ function aplicarFiltro() {
 
 
 /**********************************************************
- INICIAR APLICACIÓN
+ BOTÓN ACTUALIZAR
+**********************************************************/
+
+document
+.getElementById("actualizar")
+.addEventListener(
+    "click",
+    cargarGeoServer
+);
+
+
+/**********************************************************
+ INICIAR
 **********************************************************/
 
 cargarGeoServer();
@@ -1395,6 +1333,4 @@ cargarGeoServer();
 </script>
 
 </body>
-
 </html>
-
