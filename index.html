@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -790,7 +789,7 @@ Descargar capas del geoserver
 </head>
 
 <body>
-  <div class="contenedor">
+  <div class="contenedor" id="descargas-geoserver">
     <header>
       <h1>Gestión de Descargas GeoServer</h1>
       <p>Consulta y descarga de capas geográficas organizadas por espacio de trabajo</p>
@@ -803,11 +802,11 @@ Descargar capas del geoserver
         placeholder="Buscar estudiante, workspace o capa..."
         aria-label="Buscar estudiante, workspace o capa"
       >
-      <button id="actualizar" type="button">↻ Actualizar capas</button>
+      <button id="actualizar" type="button">↻ Recargar catálogo</button>
     </div>
 
     <div id="estado" role="status" aria-live="polite">
-      Conectando con GeoServer...
+      Cargando catálogo de capas...
     </div>
     <p id="resumen" class="resumen"></p>
     <section id="contenedor-workspaces" class="grid-workspaces" aria-label="Capas por workspace"></section>
@@ -822,7 +821,6 @@ Descargar capas del geoserver
      ************************************************************/
     const GEOSERVER = "https://geoserver.idesinde.com:8443/geoserver";
     const WFS_URL = `${GEOSERVER}/ows`;
-    const VERSION_CAPABILITIES = "1.1.0";
     const VERSION_DESCARGA = "1.0.0";
 
     const estado = document.getElementById("estado");
@@ -831,7 +829,7 @@ Descargar capas del geoserver
     const botonActualizar = document.getElementById("actualizar");
     const buscador = document.getElementById("buscador");
 
-    let gruposActuales = {};
+
 
     function mostrarEstado(mensaje, tipo = "") {
       estado.textContent = mensaje;
@@ -852,69 +850,28 @@ Descargar capas del geoserver
     }
 
     async function solicitarCapabilities() {
-      const parametros = new URLSearchParams({
-        service: "WFS",
-        version: VERSION_CAPABILITIES,
-        request: "GetCapabilities"
-      });
-
-      const url = `${WFS_URL}?${parametros.toString()}`;
-
-      // El tiempo límite evita que la interfaz quede esperando indefinidamente.
-      const controlador = new AbortController();
-      const temporizador = setTimeout(() => controlador.abort(), 25000);
-
-      try {
-        const respuesta = await fetch(url, {
-          method: "GET",
-          mode: "cors",
-          credentials: "omit",
-          headers: { "Accept": "application/xml, text/xml;q=0.9, */*;q=0.8" },
-          signal: controlador.signal
-        });
-
-        if (!respuesta.ok) {
-          throw new Error(`El servidor respondió con HTTP ${respuesta.status}.`);
-        }
-
-        const texto = await respuesta.text();
-        const xml = new DOMParser().parseFromString(texto, "application/xml");
-
-        if (xml.getElementsByTagName("parsererror").length) {
-          throw new Error("GeoServer no devolvió un documento XML válido.");
-        }
-
-        const mensajeExcepcion = detectarExcepcionXML(xml);
-        if (mensajeExcepcion) {
-          throw new Error(`GeoServer informó: ${mensajeExcepcion}`);
-        }
-
-        return xml;
-      } catch (error) {
-        if (error.name === "AbortError") {
-          throw new Error("La conexión tardó demasiado. Inténtalo nuevamente.");
-        }
-
-        // Los errores de red/CORS suelen llegar como TypeError en fetch.
-        if (error instanceof TypeError) {
-          throw new Error(
-            "No se pudo leer la respuesta de GeoServer. Puede ser un bloqueo CORS, " +
-            "un problema de certificado HTTPS o una restricción de red. " +
-            "Esto debe revisarse en la configuración del servidor; JavaScript no puede evitarlo."
-          );
-        }
-
-        throw error;
-      } finally {
-        clearTimeout(temporizador);
+      const respuesta = await fetch("./capas.xml", { cache: "no-store" });
+      if (!respuesta.ok) {
+        throw new Error(`No fue posible cargar capas.xml (HTTP ${respuesta.status}).`);
       }
+      const texto = await respuesta.text();
+      const xml = new DOMParser().parseFromString(texto, "application/xml");
+      if (xml.getElementsByTagName("parsererror").length) {
+        throw new Error("El archivo capas.xml no es un XML válido.");
+      }
+      const excepcion = detectarExcepcionXML(xml);
+      if (excepcion) throw new Error(excepcion);
+      if (xml.documentElement.localName !== "WFS_Capabilities") {
+        throw new Error("El archivo capas.xml no contiene capacidades WFS.");
+      }
+      return xml;
     }
 
     function extraerCapas(xml) {
       const featureTypes = Array.from(xml.getElementsByTagName("*"))
         .filter(el => el.localName === "FeatureType");
 
-      const grupos = {};
+      const grupos = Object.create(null);
 
       featureTypes.forEach(featureType => {
         const nombreCompleto = obtenerTextoPorNombreLocal(featureType, "Name");
@@ -1023,14 +980,14 @@ Descargar capas del geoserver
 
     async function cargarGeoServer() {
       botonActualizar.disabled = true;
-      mostrarEstado("Consultando las capas publicadas en GeoServer...");
+      mostrarEstado("Cargando el catálogo publicado en GitHub...");
       resumen.textContent = "";
       contenedor.replaceChildren();
 
       try {
         const xml = await solicitarCapabilities();
         const grupos = extraerCapas(xml);
-        gruposActuales = grupos;
+
 
         const cantidadWorkspaces = Object.keys(grupos).length;
         const cantidadCapas = Object.values(grupos)
@@ -1040,16 +997,16 @@ Descargar capas del geoserver
 
         if (cantidadCapas === 0) {
           mostrarEstado(
-            "La conexión respondió, pero no se encontraron capas WFS. Comprueba que las capas estén publicadas y que WFS esté habilitado.",
+            "El catálogo no contiene capas WFS. Actualiza el archivo capas.xml.",
             "error"
           );
         } else {
           mostrarEstado(
-            `Conexión correcta: ${cantidadCapas} capa(s) encontradas en ${cantidadWorkspaces} grupo(s).`,
+            `Catálogo disponible: ${cantidadCapas} capa(s) encontradas en ${cantidadWorkspaces} workspace(s).`,
             "exito"
           );
           resumen.textContent =
-            "Los nombres de los grupos se obtienen del prefijo workspace que publica GeoServer.";
+            "Catálogo basado en el último XML publicado. Las descargas se realizan directamente desde GeoServer.";
         }
       } catch (error) {
         console.error("Error al consultar GeoServer:", error);
@@ -1058,8 +1015,7 @@ Descargar capas del geoserver
         const ayuda = document.createElement("div");
         ayuda.className = "sin-resultados";
         ayuda.textContent =
-          "Revisa que la dirección HTTPS del GeoServer sea accesible, que WFS esté habilitado " +
-          "y que el servidor permita solicitudes CORS desde https://denismaestriasig.github.io.";
+          "Verifica que capas.xml esté disponible en el mismo directorio que index.html y contenga el XML de WFS GetCapabilities.";
         contenedor.appendChild(ayuda);
       } finally {
         botonActualizar.disabled = false;
@@ -1078,66 +1034,9 @@ Descargar capas del geoserver
       return `${WFS_URL}?${parametros.toString()}`;
     }
 
-    async function descargarCapa(nombreCapa, boton) {
+    function descargarCapa(nombreCapa, boton) {
       const url = construirURLKML(nombreCapa);
-      const textoOriginal = boton.textContent;
-      boton.disabled = true;
-      boton.textContent = "Preparando descarga...";
-
-      try {
-        // Fetch permite comprobar si GeoServer devolvió un KML o un error.
-        const respuesta = await fetch(url, {
-          method: "GET",
-          mode: "cors",
-          credentials: "omit",
-          headers: { "Accept": "application/vnd.google-earth.kml+xml, application/xml, */*" }
-        });
-
-        if (!respuesta.ok) {
-          throw new Error(`GeoServer respondió con HTTP ${respuesta.status}.`);
-        }
-
-        const blob = await respuesta.blob();
-
-        if (!blob.size) {
-          throw new Error("GeoServer devolvió un archivo vacío.");
-        }
-
-        // Detectar respuestas XML de excepción que a veces llegan con HTTP 200.
-        const muestra = await blob.slice(0, 1200).text();
-        if (/<(?:\w+:)?(?:ExceptionReport|ServiceExceptionReport|ServiceException)\b/i.test(muestra)) {
-          throw new Error("GeoServer devolvió un mensaje de excepción en lugar de un KML. Revisa permisos y formato de salida.");
-        }
-
-        const blobURL = URL.createObjectURL(blob);
-        const enlace = document.createElement("a");
-        enlace.href = blobURL;
-        enlace.download = `${nombreCapa.replace(/[^a-z0-9_-]+/gi, "_")}.kml`;
-        document.body.appendChild(enlace);
-        enlace.click();
-        enlace.remove();
-        setTimeout(() => URL.revokeObjectURL(blobURL), 1500);
-      } catch (error) {
-        console.error(`Error descargando ${nombreCapa}:`, error);
-
-        if (error instanceof TypeError) {
-          mostrarEstado(
-            `No se pudo descargar "${nombreCapa}". El navegador puede estar bloqueando la respuesta por CORS. Debe habilitarse CORS en GeoServer o configurarse un proxy del lado del servidor.`,
-            "error"
-          );
-        } else {
-          mostrarEstado(`No se pudo descargar "${nombreCapa}". ${error.message}`, "error");
-        }
-
-        // Se deja disponible la URL directa como alternativa de diagnóstico.
-        const abrir = window.confirm(
-          "No se pudo validar la descarga desde esta página. ¿Quieres abrir la solicitud KML directamente en otra pestaña?"
-        );
-        if (abrir) window.open(url, "_blank", "noopener,noreferrer");
-      } finally {
-        boton.disabled = false;
-        boton.textContent = textoOriginal;
-      }
+      window.open(url, "_blank", "noopener,noreferrer");
     }
 
     function aplicarFiltro() {
@@ -1273,6 +1172,7 @@ Descargar capas del geoserver
 
 </body>
 </html>
+
 
 
 
