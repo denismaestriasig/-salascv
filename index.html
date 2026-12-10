@@ -861,8 +861,11 @@ Descargar capas del geoserver
       }
       const excepcion = detectarExcepcionXML(xml);
       if (excepcion) throw new Error(excepcion);
-      if (xml.documentElement.localName !== "WFS_Capabilities") {
-        throw new Error("El archivo capas.xml no contiene capacidades WFS.");
+      const raiz = xml.documentElement.localName;
+      const raicesValidas = ["WFS_Capabilities", "CatalogoWFS"];
+      const listaCapas = xml.getElementsByTagNameNS("*", "FeatureTypeList");
+      if (!raicesValidas.includes(raiz) || !listaCapas.length) {
+        throw new Error(`El archivo capas.xml no es un catálogo WFS reconocido (elemento raíz: ${raiz}).`);
       }
       return xml;
     }
@@ -1015,7 +1018,7 @@ Descargar capas del geoserver
         const ayuda = document.createElement("div");
         ayuda.className = "sin-resultados";
         ayuda.textContent =
-          "Verifica que capas.xml esté disponible en el mismo directorio que index.html y contenga el XML de WFS GetCapabilities.";
+          "Verifica que capas.xml esté disponible en el mismo directorio que index.html y contenga el XML de WFS GetCapabilities o el catálogo simplificado CatalogoWFS.";
         contenedor.appendChild(ayuda);
       } finally {
         botonActualizar.disabled = false;
