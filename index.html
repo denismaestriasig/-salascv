@@ -599,738 +599,575 @@ document.getElementById("year").textContent = new Date().getFullYear();
 Descargar capas del geoserver
 ========================================== */
 
-
-
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Gestión de descargas de capas geográficas desde GeoServer">
+  <title>Gestión de Descargas GeoServer</title>
 
-<title>Gestión de Descargas GeoServer</title>
-
-<style>
-
-:root {
-    --azul: #1976d2;
-    --azul-hover: #0d47a1;
-    --verde: #2e7d32;
-    --gris: #f4f6f9;
-    --texto: #333;
-}
-
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: var(--gris);
-    color: var(--texto);
-    padding: 20px;
-}
-
-/* ENCABEZADO */
-
-header {
-    background: var(--azul);
-    color: white;
-    padding: 30px 20px;
-    border-radius: 10px;
-    margin-bottom: 25px;
-    text-align: center;
-}
-
-header h1 {
-    margin-bottom: 12px;
-}
-
-#buscador {
-    width: 100%;
-    max-width: 500px;
-    margin-top: 20px;
-    padding: 12px;
-    border: none;
-    border-radius: 6px;
-    font-size: 16px;
-}
-
-/* ACTUALIZAR */
-
-#actualizar {
-    display: block;
-    margin: 0 auto 20px;
-    padding: 12px 22px;
-    border: none;
-    background: var(--verde);
-    color: white;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 15px;
-    font-weight: bold;
-}
-
-#actualizar:hover {
-    background: #1b5e20;
-}
-
-#actualizar:disabled {
-    opacity: .6;
-    cursor: wait;
-}
-
-/* ESTADO */
-
-#estado {
-    text-align: center;
-    padding: 15px;
-    margin-bottom: 15px;
-    color: #555;
-    overflow-wrap: anywhere;
-}
-
-/* CONTENEDOR */
-
-.grid-workspaces {
-    display: grid;
-    grid-template-columns: repeat(
-        auto-fit,
-        minmax(300px, 1fr)
-    );
-    gap: 20px;
-}
-
-/* TARJETAS */
-
-.workspace {
-    background: white;
-    border-radius: 10px;
-    padding: 18px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.08);
-}
-
-/* BOTÓN WORKSPACE */
-
-.boton-workspace {
-    width: 100%;
-    background: var(--azul);
-    color: white;
-    border: none;
-    padding: 16px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 16px;
-    font-weight: bold;
-    text-align: left;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-    overflow-wrap: anywhere;
-}
-
-.boton-workspace:hover {
-    background: var(--azul-hover);
-}
-
-.boton-workspace span {
-    flex-shrink: 0;
-}
-
-/* CONTADOR */
-
-.contador {
-    color: #666;
-    font-size: 13px;
-    margin-bottom: 10px;
-}
-
-/* CAPAS */
-
-.lista-capas {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 5px 5px 12px;
-}
-
-/* BOTÓN KML */
-
-.boton-capa {
-    width: 100%;
-    background: var(--verde);
-    color: white;
-    border: none;
-    padding: 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    text-align: left;
-    font-size: 14px;
-    overflow-wrap: anywhere;
-}
-
-.boton-capa:hover {
-    background: #1b5e20;
-}
-
-/* PIE */
-
-footer {
-    text-align: center;
-    margin-top: 35px;
-    padding: 20px;
-    color: #666;
-    font-size: 13px;
-}
-
-/* MÓVILES */
-
-@media(max-width:600px) {
-
-    body {
-        padding: 12px;
+  <style>
+    :root {
+      --azul: #1976d2;
+      --azul-oscuro: #0d47a1;
+      --verde: #2e7d32;
+      --rojo: #b3261e;
+      --gris-fondo: #f4f6f9;
+      --gris-texto: #555;
+      --borde: #e1e5eb;
     }
 
-    header h1 {
-        font-size: 23px;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--gris-fondo);
+      color: #333;
+      padding: 20px;
+      line-height: 1.5;
+    }
+
+    .contenedor { max-width: 1200px; margin: 0 auto; }
+
+    header {
+      background: var(--azul);
+      color: #fff;
+      padding: 28px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    header h1 { margin-bottom: 8px; font-size: clamp(1.45rem, 4vw, 2rem); }
+    header p { opacity: .95; }
+
+    .barra-herramientas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin: 18px 0;
+    }
+
+    input[type="search"] {
+      flex: 1 1 280px;
+      max-width: 560px;
+      min-width: 0;
+      padding: 12px 14px;
+      border: 1px solid var(--borde);
+      border-radius: 7px;
+      font-size: 16px;
+      background: #fff;
+    }
+
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid #ffbf47;
+      outline-offset: 2px;
+    }
+
+    button:disabled { opacity: .6; cursor: wait; }
+
+    #actualizar { background: var(--verde); color: white; }
+    #actualizar:hover:not(:disabled) { background: #1b5e20; }
+
+    #estado {
+      padding: 14px 16px;
+      margin: 12px 0 20px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--borde);
+      color: var(--gris-texto);
+      overflow-wrap: anywhere;
+    }
+
+    #estado.error {
+      color: var(--rojo);
+      border-color: #e7b8b5;
+      background: #fff8f7;
+    }
+
+    #estado.exito {
+      color: #1b5e20;
+      border-color: #b7d8b9;
+      background: #f5fbf5;
+    }
+
+    .resumen {
+      color: var(--gris-texto);
+      font-size: 14px;
+      margin: 0 0 12px;
+      text-align: center;
     }
 
     .grid-workspaces {
-        grid-template-columns: 1fr;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 18px;
     }
 
-}
+    .workspace {
+      background: #fff;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 2px 7px rgba(0,0,0,.06);
+      min-width: 0;
+    }
 
-</style>
+    .boton-workspace {
+      width: 100%;
+      background: var(--azul);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
 
+    .boton-workspace:hover { background: var(--azul-oscuro); }
+    .boton-workspace .flecha { flex: 0 0 auto; }
+
+    .contador {
+      color: var(--gris-texto);
+      font-size: 13px;
+      margin: 10px 2px;
+    }
+
+    .lista-capas {
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 4px;
+    }
+
+    .boton-capa {
+      width: 100%;
+      background: var(--verde);
+      color: white;
+      text-align: left;
+      overflow-wrap: anywhere;
+      font-weight: 500;
+    }
+
+    .boton-capa:hover:not(:disabled) { background: #1b5e20; }
+
+    .sin-resultados {
+      background: white;
+      border: 1px dashed #aab3bf;
+      border-radius: 9px;
+      padding: 22px;
+      text-align: center;
+      color: var(--gris-texto);
+      grid-column: 1 / -1;
+    }
+
+    footer {
+      text-align: center;
+      color: #666;
+      font-size: 13px;
+      margin: 30px 0 10px;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      header { padding: 23px 14px; }
+      .barra-herramientas { align-items: stretch; }
+      #actualizar { width: 100%; }
+    }
+  </style>
 </head>
 
 <body>
+  <div class="contenedor">
+    <header>
+      <h1>Gestión de Descargas GeoServer</h1>
+      <p>Consulta y descarga de capas geográficas organizadas por espacio de trabajo</p>
+    </header>
 
-<header>
-
-    <h1>Gestión de Descargas GeoServer</h1>
-
-    <p>
-        Descarga de capas geográficas por espacio de trabajo
-    </p>
-
-    <input
-        type="text"
+    <div class="barra-herramientas">
+      <input
+        type="search"
         id="buscador"
-        placeholder="Buscar espacio de trabajo..."
-    >
+        placeholder="Buscar estudiante, workspace o capa..."
+        aria-label="Buscar estudiante, workspace o capa"
+      >
+      <button id="actualizar" type="button">↻ Actualizar capas</button>
+    </div>
 
-</header>
+    <div id="estado" role="status" aria-live="polite">
+      Conectando con GeoServer...
+    </div>
+    <p id="resumen" class="resumen"></p>
+    <section id="contenedor-workspaces" class="grid-workspaces" aria-label="Capas por workspace"></section>
 
-<button id="actualizar" type="button">
+    <footer>© Curso SIG - Plataforma GeoServer</footer>
+  </div>
 
-    ↻ Actualizar espacios de trabajo
+  <script>
+    /************************************************************
+     * CONFIGURACIÓN
+     * Si cambia la dirección del servidor, modificar GEOSERVER.
+     ************************************************************/
+    const GEOSERVER = "https://geoserver.idesinde.com:8443/geoserver";
+    const WFS_URL = `${GEOSERVER}/ows`;
+    const VERSION_CAPABILITIES = "1.1.0";
+    const VERSION_DESCARGA = "1.0.0";
 
-</button>
+    const estado = document.getElementById("estado");
+    const resumen = document.getElementById("resumen");
+    const contenedor = document.getElementById("contenedor-workspaces");
+    const botonActualizar = document.getElementById("actualizar");
+    const buscador = document.getElementById("buscador");
 
-<div id="estado" role="status" aria-live="polite">
-    Conectando con GeoServer...
-</div>
+    let gruposActuales = {};
 
-<section
-    id="contenedor-workspaces"
-    class="grid-workspaces">
-</section>
+    function mostrarEstado(mensaje, tipo = "") {
+      estado.textContent = mensaje;
+      estado.className = tipo;
+    }
 
-<footer>
-    © Curso SIG - Plataforma GeoServer
-</footer>
+    function obtenerTextoPorNombreLocal(nodo, nombre) {
+      const elemento = Array.from(nodo.getElementsByTagName("*"))
+        .find(el => el.localName === nombre);
+      return elemento ? elemento.textContent.trim() : "";
+    }
 
+    function detectarExcepcionXML(xml) {
+      const excepcion = Array.from(xml.getElementsByTagName("*")).find(el =>
+        ["ExceptionText", "ServiceException"].includes(el.localName)
+      );
+      return excepcion ? excepcion.textContent.trim() : "";
+    }
 
-<script>
+    async function solicitarCapabilities() {
+      const parametros = new URLSearchParams({
+        service: "WFS",
+        version: VERSION_CAPABILITIES,
+        request: "GetCapabilities"
+      });
 
-/**********************************************************
- CONFIGURACIÓN GEOSERVER
-**********************************************************/
+      const url = `${WFS_URL}?${parametros.toString()}`;
 
-const GEOSERVER =
-"https://geoserver.idesinde.com:8443/geoserver";
+      // El tiempo límite evita que la interfaz quede esperando indefinidamente.
+      const controlador = new AbortController();
+      const temporizador = setTimeout(() => controlador.abort(), 25000);
 
-const WFS =
-GEOSERVER + "/ows";
-
-
-/**********************************************************
- CONSULTAR GEOSERVER
-**********************************************************/
-
-async function cargarGeoServer() {
-
-    const estado =
-        document.getElementById("estado");
-
-    const contenedor =
-        document.getElementById("contenedor-workspaces");
-
-    const botonActualizar =
-        document.getElementById("actualizar");
-
-    estado.textContent =
-        "Consultando espacios de trabajo...";
-
-    botonActualizar.disabled = true;
-
-    contenedor.innerHTML = "";
-
-    try {
-
-        const parametros = new URLSearchParams({
-            service: "WFS",
-            version: "1.1.0",
-            request: "GetCapabilities"
-        });
-
-        const url =
-            WFS + "?" + parametros.toString();
-
-        /**************************************************
-         SOLICITUD CORS
-        **************************************************/
-
+      try {
         const respuesta = await fetch(url, {
-
-            method: "GET",
-
-            mode: "cors",
-
-            credentials: "omit",
-
-            headers: {
-                "Accept": "application/xml"
-            }
-
+          method: "GET",
+          mode: "cors",
+          credentials: "omit",
+          headers: { "Accept": "application/xml, text/xml;q=0.9, */*;q=0.8" },
+          signal: controlador.signal
         });
 
         if (!respuesta.ok) {
-
-            throw new Error(
-                "Error HTTP " + respuesta.status
-            );
-
+          throw new Error(`El servidor respondió con HTTP ${respuesta.status}.`);
         }
 
-        const textoXML =
-            await respuesta.text();
+        const texto = await respuesta.text();
+        const xml = new DOMParser().parseFromString(texto, "application/xml");
 
-        const parser =
-            new DOMParser();
-
-        const xml =
-            parser.parseFromString(
-                textoXML,
-                "application/xml"
-            );
-
-        if (
-            xml.getElementsByTagName("parsererror").length
-        ) {
-
-            throw new Error(
-                "GeoServer devolvió un XML inválido."
-            );
-
+        if (xml.getElementsByTagName("parsererror").length) {
+          throw new Error("GeoServer no devolvió un documento XML válido.");
         }
 
-        const excepcion =
-            xml.getElementsByTagNameNS(
-                "*",
-                "ExceptionText"
-            )[0];
-
-        if (excepcion) {
-
-            throw new Error(
-                excepcion.textContent
-            );
-
+        const mensajeExcepcion = detectarExcepcionXML(xml);
+        if (mensajeExcepcion) {
+          throw new Error(`GeoServer informó: ${mensajeExcepcion}`);
         }
 
-        /**************************************************
-         OBTENER CAPAS
-        **************************************************/
-
-        const tipos =
-            Array.from(
-                xml.getElementsByTagNameNS(
-                    "*",
-                    "FeatureType"
-                )
-            );
-
-        if (tipos.length === 0) {
-
-            estado.textContent =
-                "No se encontraron capas vectoriales.";
-
-            return;
-
+        return xml;
+      } catch (error) {
+        if (error.name === "AbortError") {
+          throw new Error("La conexión tardó demasiado. Inténtalo nuevamente.");
         }
 
-        /**************************************************
-         AGRUPAR POR WORKSPACE
-        **************************************************/
+        // Los errores de red/CORS suelen llegar como TypeError en fetch.
+        if (error instanceof TypeError) {
+          throw new Error(
+            "No se pudo leer la respuesta de GeoServer. Puede ser un bloqueo CORS, " +
+            "un problema de certificado HTTPS o una restricción de red. " +
+            "Esto debe revisarse en la configuración del servidor; JavaScript no puede evitarlo."
+          );
+        }
 
-        const workspaces = {};
+        throw error;
+      } finally {
+        clearTimeout(temporizador);
+      }
+    }
 
-        tipos.forEach(tipo => {
+    function extraerCapas(xml) {
+      const featureTypes = Array.from(xml.getElementsByTagName("*"))
+        .filter(el => el.localName === "FeatureType");
 
-            const elementoNombre =
-                tipo.getElementsByTagNameNS(
-                    "*",
-                    "Name"
-                )[0];
+      const grupos = {};
 
-            if (!elementoNombre) return;
+      featureTypes.forEach(featureType => {
+        const nombreCompleto = obtenerTextoPorNombreLocal(featureType, "Name");
+        if (!nombreCompleto) return;
 
-            const nombreCompleto =
-                elementoNombre.textContent.trim();
+        // El nombre WFS suele llegar como workspace:nombre_capa.
+        // Si no tiene prefijo, se conserva en un grupo "Sin workspace".
+        const separador = nombreCompleto.indexOf(":");
+        const workspace = separador >= 0
+          ? nombreCompleto.slice(0, separador)
+          : "Sin workspace";
 
-            const separador =
-                nombreCompleto.indexOf(":");
+        if (!grupos[workspace]) grupos[workspace] = [];
 
-            if (separador === -1) return;
-
-            const workspace =
-                nombreCompleto.substring(
-                    0,
-                    separador
-                );
-
-            if (!workspaces[workspace]) {
-
-                workspaces[workspace] = [];
-
-            }
-
-            workspaces[workspace].push(
-                nombreCompleto
-            );
-
+        grupos[workspace].push({
+          nombreCompleto,
+          nombreVisible: separador >= 0
+            ? nombreCompleto.slice(separador + 1)
+            : nombreCompleto
         });
+      });
 
-        /**************************************************
-         GENERAR WORKSPACES
-        **************************************************/
-
-        const nombres =
-            Object.keys(workspaces).sort();
-
-        if (nombres.length === 0) {
-
-            estado.textContent =
-                "No se encontraron workspaces con capas WFS.";
-
-            return;
-
-        }
-
-        nombres.forEach(workspace => {
-
-            crearPanelWorkspace(
-                workspace,
-                workspaces[workspace]
-            );
-
-        });
-
-        const totalCapas =
-            Object.values(workspaces).reduce(
-                (total, capas) => total + capas.length,
-                0
-            );
-
-        estado.textContent =
-            "Conexión correcta. " +
-            nombres.length +
-            " espacios de trabajo y " +
-            totalCapas +
-            " capas encontradas.";
-
-        aplicarFiltro();
-
-    }
-
-    catch(error) {
-
-        console.error(
-            "Error GeoServer:",
-            error
+      Object.keys(grupos).forEach(nombre => {
+        grupos[nombre].sort((a, b) =>
+          a.nombreVisible.localeCompare(b.nombreVisible, "es")
         );
+      });
 
-        estado.textContent =
-            "Error al conectar con GeoServer: " +
-            error.message +
-            ". Comprueba CORS, WFS y permisos del servidor.";
-
+      return grupos;
     }
 
-    finally {
+    function crearPanelWorkspace(workspace, capas) {
+      const tarjeta = document.createElement("article");
+      tarjeta.className = "workspace";
+      tarjeta.dataset.search = [
+        workspace,
+        ...capas.map(capa => capa.nombreVisible),
+        ...capas.map(capa => capa.nombreCompleto)
+      ].join(" ").toLocaleLowerCase("es");
 
-        botonActualizar.disabled = false;
+      const botonWorkspace = document.createElement("button");
+      botonWorkspace.type = "button";
+      botonWorkspace.className = "boton-workspace";
+      botonWorkspace.setAttribute("aria-expanded", "false");
 
-    }
+      const nombre = document.createElement("span");
+      nombre.textContent = `📁 ${workspace}`;
 
-}
+      const flecha = document.createElement("span");
+      flecha.className = "flecha";
+      flecha.textContent = "▼";
 
+      botonWorkspace.append(nombre, flecha);
 
-/**********************************************************
- CREAR BOTÓN DE CADA WORKSPACE
-**********************************************************/
+      const contador = document.createElement("p");
+      contador.className = "contador";
+      contador.textContent = `${capas.length} capa(s) disponibles`;
 
-function crearPanelWorkspace(workspace, capas) {
+      const lista = document.createElement("div");
+      lista.className = "lista-capas";
 
-    const contenedor =
-        document.getElementById(
-            "contenedor-workspaces"
-        );
-
-    const tarjeta =
-        document.createElement("article");
-
-    tarjeta.className = "workspace";
-
-    /**************************************************
-     BOTÓN PRINCIPAL
-    **************************************************/
-
-    const botonWorkspace =
-        document.createElement("button");
-
-    botonWorkspace.className =
-        "boton-workspace";
-
-    botonWorkspace.type = "button";
-
-    const nombre =
-        document.createElement("span");
-
-    nombre.textContent =
-        "📁 " + workspace;
-
-    const flecha =
-        document.createElement("span");
-
-    flecha.textContent = "▼";
-
-    botonWorkspace.appendChild(nombre);
-    botonWorkspace.appendChild(flecha);
-
-    botonWorkspace.setAttribute(
-        "aria-expanded",
-        "false"
-    );
-
-    /**************************************************
-     CONTADOR
-    **************************************************/
-
-    const contador =
-        document.createElement("p");
-
-    contador.className = "contador";
-
-    contador.textContent =
-        capas.length + " capas disponibles";
-
-    /**************************************************
-     CONTENEDOR DE CAPAS
-    **************************************************/
-
-    const lista =
-        document.createElement("div");
-
-    lista.className = "lista-capas";
-
-    lista.style.display = "none";
-
-    /**************************************************
-     BOTONES DE DESCARGA
-    **************************************************/
-
-    capas.forEach(capa => {
-
-        const boton =
-            document.createElement("button");
-
-        boton.className = "boton-capa";
-
+      capas.forEach(capa => {
+        const boton = document.createElement("button");
         boton.type = "button";
-
-        const separador =
-            capa.indexOf(":");
-
-        const nombreCapa =
-            capa.substring(separador + 1);
-
-        boton.textContent =
-            "⬇ Descargar " +
-            nombreCapa +
-            " (KML)";
-
-        boton.addEventListener(
-            "click",
-            () => descargarCapa(capa)
+        boton.className = "boton-capa";
+        boton.textContent = `⬇ Descargar ${capa.nombreVisible} (KML)`;
+        boton.title = `Descargar ${capa.nombreCompleto} en formato KML`;
+        boton.addEventListener("click", () =>
+          descargarCapa(capa.nombreCompleto, boton)
         );
-
         lista.appendChild(boton);
+      });
 
-    });
+      botonWorkspace.addEventListener("click", () => {
+        const abierto = lista.style.display === "flex";
+        lista.style.display = abierto ? "none" : "flex";
+        botonWorkspace.setAttribute("aria-expanded", String(!abierto));
+        flecha.textContent = abierto ? "▼" : "▲";
+      });
 
-    /**************************************************
-     ABRIR Y CERRAR WORKSPACE
-    **************************************************/
+      tarjeta.append(botonWorkspace, contador, lista);
+      return tarjeta;
+    }
 
-    botonWorkspace.addEventListener(
-        "click",
-        () => {
+    function renderizarWorkspaces(grupos) {
+      contenedor.replaceChildren();
 
-            const abierto =
-                lista.style.display === "flex";
+      const nombres = Object.keys(grupos).sort((a, b) =>
+        a.localeCompare(b, "es")
+      );
 
-            lista.style.display =
-                abierto ? "none" : "flex";
+      if (nombres.length === 0) {
+        const mensaje = document.createElement("div");
+        mensaje.className = "sin-resultados";
+        mensaje.textContent = "No se encontraron capas WFS publicadas en este servicio.";
+        contenedor.appendChild(mensaje);
+        return;
+      }
 
-            botonWorkspace.setAttribute(
-                "aria-expanded",
-                String(!abierto)
-            );
+      nombres.forEach(nombre => {
+        contenedor.appendChild(crearPanelWorkspace(nombre, grupos[nombre]));
+      });
 
-            flecha.textContent =
-                abierto ? "▼" : "▲";
+      aplicarFiltro();
+    }
 
+    async function cargarGeoServer() {
+      botonActualizar.disabled = true;
+      mostrarEstado("Consultando las capas publicadas en GeoServer...");
+      resumen.textContent = "";
+      contenedor.replaceChildren();
+
+      try {
+        const xml = await solicitarCapabilities();
+        const grupos = extraerCapas(xml);
+        gruposActuales = grupos;
+
+        const cantidadWorkspaces = Object.keys(grupos).length;
+        const cantidadCapas = Object.values(grupos)
+          .reduce((total, capas) => total + capas.length, 0);
+
+        renderizarWorkspaces(grupos);
+
+        if (cantidadCapas === 0) {
+          mostrarEstado(
+            "La conexión respondió, pero no se encontraron capas WFS. Comprueba que las capas estén publicadas y que WFS esté habilitado.",
+            "error"
+          );
+        } else {
+          mostrarEstado(
+            `Conexión correcta: ${cantidadCapas} capa(s) encontradas en ${cantidadWorkspaces} grupo(s).`,
+            "exito"
+          );
+          resumen.textContent =
+            "Los nombres de los grupos se obtienen del prefijo workspace que publica GeoServer.";
         }
-    );
+      } catch (error) {
+        console.error("Error al consultar GeoServer:", error);
+        mostrarEstado(`No fue posible cargar las capas. ${error.message}`, "error");
 
-    /**************************************************
-     INSERTAR ELEMENTOS
-    **************************************************/
+        const ayuda = document.createElement("div");
+        ayuda.className = "sin-resultados";
+        ayuda.textContent =
+          "Revisa que la dirección HTTPS del GeoServer sea accesible, que WFS esté habilitado " +
+          "y que el servidor permita solicitudes CORS desde https://denismaestriasig.github.io.";
+        contenedor.appendChild(ayuda);
+      } finally {
+        botonActualizar.disabled = false;
+      }
+    }
 
-    tarjeta.appendChild(botonWorkspace);
+    function construirURLKML(nombreCapa) {
+      const parametros = new URLSearchParams({
+        service: "WFS",
+        version: VERSION_DESCARGA,
+        request: "GetFeature",
+        typeName: nombreCapa,
+        outputFormat: "KML"
+      });
 
-    tarjeta.appendChild(contador);
+      return `${WFS_URL}?${parametros.toString()}`;
+    }
 
-    tarjeta.appendChild(lista);
+    async function descargarCapa(nombreCapa, boton) {
+      const url = construirURLKML(nombreCapa);
+      const textoOriginal = boton.textContent;
+      boton.disabled = true;
+      boton.textContent = "Preparando descarga...";
 
-    contenedor.appendChild(tarjeta);
-
-}
-
-
-/**********************************************************
- CONSTRUIR URL KML
-**********************************************************/
-
-function construirURLKML(capa) {
-
-    const parametros =
-        new URLSearchParams({
-
-            service: "WFS",
-
-            version: "1.0.0",
-
-            request: "GetFeature",
-
-            typeName: capa,
-
-            outputFormat:
-                "application/vnd.google-earth.kml+xml"
-
+      try {
+        // Fetch permite comprobar si GeoServer devolvió un KML o un error.
+        const respuesta = await fetch(url, {
+          method: "GET",
+          mode: "cors",
+          credentials: "omit",
+          headers: { "Accept": "application/vnd.google-earth.kml+xml, application/xml, */*" }
         });
 
-    return WFS + "?" + parametros.toString();
+        if (!respuesta.ok) {
+          throw new Error(`GeoServer respondió con HTTP ${respuesta.status}.`);
+        }
 
-}
+        const blob = await respuesta.blob();
 
+        if (!blob.size) {
+          throw new Error("GeoServer devolvió un archivo vacío.");
+        }
 
-/**********************************************************
- DESCARGAR CAPA
-**********************************************************/
+        // Detectar respuestas XML de excepción que a veces llegan con HTTP 200.
+        const muestra = await blob.slice(0, 1200).text();
+        if (/<(?:\w+:)?(?:ExceptionReport|ServiceExceptionReport|ServiceException)\b/i.test(muestra)) {
+          throw new Error("GeoServer devolvió un mensaje de excepción en lugar de un KML. Revisa permisos y formato de salida.");
+        }
 
-function descargarCapa(capa) {
+        const blobURL = URL.createObjectURL(blob);
+        const enlace = document.createElement("a");
+        enlace.href = blobURL;
+        enlace.download = `${nombreCapa.replace(/[^a-z0-9_-]+/gi, "_")}.kml`;
+        document.body.appendChild(enlace);
+        enlace.click();
+        enlace.remove();
+        setTimeout(() => URL.revokeObjectURL(blobURL), 1500);
+      } catch (error) {
+        console.error(`Error descargando ${nombreCapa}:`, error);
 
-    const url =
-        construirURLKML(capa);
+        if (error instanceof TypeError) {
+          mostrarEstado(
+            `No se pudo descargar "${nombreCapa}". El navegador puede estar bloqueando la respuesta por CORS. Debe habilitarse CORS en GeoServer o configurarse un proxy del lado del servidor.`,
+            "error"
+          );
+        } else {
+          mostrarEstado(`No se pudo descargar "${nombreCapa}". ${error.message}`, "error");
+        }
 
-    window.open(
-        url,
-        "_blank",
-        "noopener"
-    );
+        // Se deja disponible la URL directa como alternativa de diagnóstico.
+        const abrir = window.confirm(
+          "No se pudo validar la descarga desde esta página. ¿Quieres abrir la solicitud KML directamente en otra pestaña?"
+        );
+        if (abrir) window.open(url, "_blank", "noopener,noreferrer");
+      } finally {
+        boton.disabled = false;
+        boton.textContent = textoOriginal;
+      }
+    }
 
-}
+    function aplicarFiltro() {
+      const texto = buscador.value.trim().toLocaleLowerCase("es");
+      const paneles = Array.from(contenedor.querySelectorAll(".workspace"));
+      let visibles = 0;
 
+      paneles.forEach(panel => {
+        const coincide = panel.dataset.search.includes(texto);
+        panel.style.display = coincide ? "" : "none";
+        if (coincide) visibles++;
+      });
 
-/**********************************************************
- BUSCADOR
-**********************************************************/
+      const sinResultadosAnterior = contenedor.querySelector(".sin-resultados-filtro");
+      if (sinResultadosAnterior) sinResultadosAnterior.remove();
 
-document
-.getElementById("buscador")
-.addEventListener(
-    "input",
-    aplicarFiltro
-);
+      if (paneles.length && visibles === 0) {
+        const mensaje = document.createElement("div");
+        mensaje.className = "sin-resultados sin-resultados-filtro";
+        mensaje.textContent = "No hay estudiantes, workspaces o capas que coincidan con la búsqueda.";
+        contenedor.appendChild(mensaje);
+      }
+    }
 
-function aplicarFiltro() {
+    botonActualizar.addEventListener("click", cargarGeoServer);
+    buscador.addEventListener("input", aplicarFiltro);
 
-    const texto =
-        document
-        .getElementById("buscador")
-        .value
-        .toLowerCase()
-        .trim();
-
-    document
-    .querySelectorAll(".workspace")
-    .forEach(panel => {
-
-        const nombre =
-            panel.querySelector(
-                ".boton-workspace"
-            )
-            .textContent
-            .toLowerCase();
-
-        panel.style.display =
-            nombre.includes(texto)
-            ? ""
-            : "none";
-
-    });
-
-}
-
-
-/**********************************************************
- BOTÓN ACTUALIZAR
-**********************************************************/
-
-document
-.getElementById("actualizar")
-.addEventListener(
-    "click",
-    cargarGeoServer
-);
-
-
-/**********************************************************
- INICIAR
-**********************************************************/
-
-cargarGeoServer();
-
-</script>
-
+    cargarGeoServer();
+  </script>
 </body>
 </html>
+
+
